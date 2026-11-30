@@ -116,6 +116,8 @@ const DEFAULT_SETTINGS = {
   invPrefix: "INV-", quotePrefix: "Q-",
   terms: 7, quoteValid: 14, vat: 0,
   footer: "Thank you for your business!",
+  logo: "", website: "",
+  promises: ["Fixed price — agreed before we start", "Hosting included", "Ready in 3–5 business days"],
   pushKey: "", pushWorker: "", tz: "Africa/Johannesburg",
   checklist: ["Get logo & photos", "Get business info & text", "Register domain", "Build first draft", "Client feedback", "Final changes", "Go live", "Send final invoice"],
   updatedAt: 0,

@@ -328,24 +328,56 @@ function editDoc(rec) {
 }
 function paperHTML(d) {
   const st = S.settings, c = get("clients", d.clientId) || {}, lead = d.leadId && get("leads", d.leadId);
-  const to = c.business ? [c.business, c.contact, c.address, c.email, c.phone] : lead ? [lead.business, lead.contact, lead.area, lead.email, lead.phone] : ["—"];
-  const { sub, disc, vat, total } = docTotal(d), paid = paidOn(d), isQ = d.type === "quote";
+  const who = c.business ? c : lead || {};
+  const toLines = c.business ? [c.contact, c.address, c.email, c.phone] : lead ? [lead.contact, lead.area, lead.email, lead.phone] : [];
+  const { sub, disc, vat, total } = docTotal(d), paid = paidOn(d), isQ = d.type === "quote", due = Math.max(0, total - paid);
+  const words = String(st.bizName || "").trim().split(/\s+/), last = words.length > 1 ? words.pop() : "";
+  const wordmark = `${esc(words.join(" "))}${last ? ` <span>${esc(last)}</span>` : ""}`;
+  const business = who.business || "your business";
+  const headline = isQ ? `A website that makes customers choose <em>${esc(business)}</em>.` : due <= 0.005 && total > 0 ? `Paid in full. Thank you, <em>${esc(business)}</em>.` : `Invoice for <em>${esc(business)}</em>`;
+  const contact = [st.website, st.bizEmail, st.bizPhone].filter(Boolean);
+  const promises = (st.promises || []).filter(Boolean);
   return `<div class="paper">
-    <div class="ph"><div><h3>${isQ ? "Quote" : "Invoice"}</h3><div style="font-weight:600;margin-top:2px">${esc(d.number)}</div></div>
-      <div class="biz"><b>${esc(st.bizName)}</b>\n${esc([st.bizTagline, st.bizPhone, st.bizEmail, st.bizAddress].filter(Boolean).join("\n"))}</div></div>
-    <div class="meta"><div><small>${isQ ? "For" : "Bill to"}</small>${esc(to.filter(Boolean).join("\n"))}</div>
-      <div style="text-align:right"><small>Date</small>${niceDate(d.date, true)}\n${isQ ? (d.validUntil ? `<small style="margin-top:8px">Valid until</small>${niceDate(d.validUntil, true)}` : "") : (d.dueDate ? `<small style="margin-top:8px">Due</small>${niceDate(d.dueDate, true)}` : "")}</div></div>
-    <table><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead>
-      <tbody>${(d.items || []).map(it => `<tr><td>${esc(it.d)}</td><td class="r">${esc(it.q)}</td><td class="r">${money(it.p)}</td><td class="r">${money(num(it.q || 1) * num(it.p))}</td></tr>`).join("")}</tbody></table>
-    <div class="tot">
-      ${disc || vat ? `<div><span>Subtotal</span><span>${money(sub)}</span></div>` : ""}
-      ${disc ? `<div><span>Discount</span><span>−${money(disc)}</span></div>` : ""}
-      ${vat ? `<div><span>VAT (${num(d.vat)}%)</span><span>${money(vat)}</span></div>` : ""}
-      <div class="big"><span>Total</span><span>${money(total)}</span></div>
-      ${!isQ && paid ? `<div><span>Paid</span><span>−${money(paid)}</span></div><div style="font-weight:700"><span>Balance due</span><span>${money(Math.max(0, total - paid))}</span></div>` : ""}
+    <div class="hero">
+      <div class="ptop">
+        <div class="brand">${st.logo ? `<img src="${esc(st.logo)}" alt="">` : ""}<div><div class="word">${wordmark}</div>${st.bizTagline ? `<div class="tag">${esc(st.bizTagline)}</div>` : ""}</div></div>
+        <div class="docno"><div class="kind">${isQ ? "Quote" : "Invoice"}</div><div class="no">${esc(d.number)}</div></div>
+      </div>
+      <div class="headline">${headline}</div>
+      <div class="facts">
+        <div><b>Date</b>${niceDate(d.date, true)}</div>
+        ${isQ ? (d.validUntil ? `<div><b>Valid until</b>${niceDate(d.validUntil, true)}</div>` : "") : (d.dueDate ? `<div><b>Due</b>${niceDate(d.dueDate, true)}</div>` : "")}
+        <div><b>Prepared by</b>${esc(ME())}</div>
+      </div>
     </div>
-    ${d.notes ? `<div class="foot" style="color:#2A2320">${esc(d.notes)}</div>` : ""}
-    <div class="foot">${!isQ && st.bank ? `<b style="color:#2A2320">Banking details</b>\n${esc(st.bank)}\nPlease use ${esc(d.number)} as your reference.\n\n` : ""}${esc(st.footer)}</div>
+    <div class="body">
+      <div class="parties">
+        <div class="party for"><span class="eyebrow">${isQ ? "Prepared for" : "Billed to"}</span><strong>${esc(who.business || "—")}</strong>${esc(toLines.filter(Boolean).join("\n"))}</div>
+        <div class="party"><span class="eyebrow">From</span><strong>${esc(st.bizName)}</strong>${esc([st.people.join(" & "), st.bizPhone, st.bizEmail, st.bizAddress].filter(Boolean).join("\n"))}</div>
+      </div>
+      <table><thead><tr><th class="i">#</th><th>${isQ ? "What you get" : "Description"}</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead>
+        <tbody>${(d.items || []).map((it, i) => `<tr><td class="i">${String(i + 1).padStart(2, "0")}</td><td class="d">${esc(it.d)}</td><td class="r">${esc(it.q)}</td><td class="r">${money(it.p)}</td><td class="r">${money(num(it.q || 1) * num(it.p))}</td></tr>`).join("")}</tbody></table>
+      <div class="sum">
+        ${disc || vat || (!isQ && paid) ? `<div class="lines">
+          ${disc || vat ? `<div><span>Subtotal</span><span>${money(sub)}</span></div>` : ""}
+          ${disc ? `<div><span>Discount</span><span>−${money(disc)}</span></div>` : ""}
+          ${vat ? `<div><span>VAT (${num(d.vat)}%)</span><span>${money(vat)}</span></div>` : ""}
+          ${!isQ && paid ? `<div><span>Total</span><span>${money(total)}</span></div><div><span>Paid</span><span>−${money(paid)}</span></div>` : ""}
+        </div>` : ""}
+        <div class="total${!isQ && due <= 0.005 && total > 0 ? " paid" : ""}"><div class="eyebrow">${isQ ? "Total" : paid ? "Balance due" : "Amount due"}</div><div class="amt">${money(isQ ? total : due)}</div>${isQ ? `<span class="chip">Fixed price</span>` : due <= 0.005 && total > 0 ? `<span class="chip">Paid ✓</span>` : ""}</div>
+      </div>
+      ${d.notes ? `<div class="notes"><span class="eyebrow">${isQ ? "About this quote" : "Note"}</span>${esc(d.notes)}</div>` : ""}
+      ${isQ && promises.length ? `<div class="h4">Our promise to you</div><div class="promises">${promises.map(p => `<div class="promise"><i>✓</i><span>${esc(p)}</span></div>`).join("")}</div>` : ""}
+      ${isQ ? `<div class="h4">What happens next</div><div class="steps">
+          <div class="step"><b>Say yes</b>Reply on WhatsApp or email, or sign below.</div>
+          <div class="step"><b>Send your content</b>Your logo, photos and a bit about your business.</div>
+          <div class="step"><b>We build, you review</b>You see a preview and we make your changes.</div>
+          <div class="step"><b>Go live</b>Your site goes live, ready for customers.</div></div>
+        <div class="sign"><div>Accepted by (name & signature)</div><div>Date</div></div>` : ""}
+      ${!isQ && st.bank && due > 0.005 ? `<div class="bank"><span class="eyebrow">Banking details</span>${esc(st.bank)}\n<b>Reference: ${esc(d.number)}</b></div>` : ""}
+      <div class="thanks">${esc(st.footer)}${st.people.length ? ` — <b>${esc(st.people.join(" & "))}</b>` : ""}</div>
+    </div>
+    ${contact.length ? `<div class="foot">${contact.map((x, i) => i === 0 ? `<b>${esc(x)}</b>` : `<span>${esc(x)}</span>`).join("")}</div>` : ""}
   </div>`;
 }
 function docDetail(id) {
@@ -375,6 +407,19 @@ function printDoc(d) {
   const old = document.title;
   document.title = `${d.number} - ${clientName(d.clientId)}`;
   setTimeout(() => { window.print(); setTimeout(() => { document.title = old; }, 500); }, 50);
+}
+// Make an uploaded logo small enough to keep in the shared data file.
+function shrinkImage(file, max) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      res(file.type === "image/jpeg" ? cv.toDataURL("image/jpeg", 0.85) : cv.toDataURL("image/png"));
+    };
+    img.onerror = rej; img.src = url;
+  });
 }
 function docMessage(d) {
   const c = get("clients", d.clientId) || {}, isQ = d.type === "quote", { total } = docTotal(d);
@@ -546,9 +591,17 @@ function settingsSheet() {
         ${fieldHTML({ k: "quoteValid", label: "Days a quote is valid", type: "money", half: true }, st.quoteValid)}
         ${fieldHTML({ k: "vat", label: "Default VAT %", type: "money", half: true }, st.vat)}
         ${fieldHTML({ k: "footer", label: "Thank-you line", half: true }, st.footer)}
+        ${fieldHTML({ k: "website", label: "Website", half: true, ph: "domainstudios.co.za" }, st.website)}
+        ${fieldHTML({ k: "promises", label: "Promises on quotes (one per line)", type: "textarea" }, (st.promises || []).join("\n"))}
         ${fieldHTML({ k: "people", label: "Your two names (comma between)", half: true }, st.people.join(", "))}
         ${fieldHTML({ k: "checklist", label: "Steps for every new job (one per line)", type: "textarea" }, st.checklist.join("\n"))}
-      </form><button class="btn primary" style="width:100%;margin-top:12px" data-act="save-settings">Save details</button></div>
+      </form>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+        <div style="width:64px;height:48px;border-radius:10px;background:#090B1F;display:grid;place-items:center;flex:none">${st.logo ? `<img src="${esc(st.logo)}" alt="" style="max-width:52px;max-height:36px">` : `<span style="color:#D4AF5F;font-size:10px;font-weight:700">LOGO</span>`}</div>
+        <div class="small" style="flex:1"><b>Logo on quotes & invoices</b><br><span class="muted">A PNG with a see-through background looks best on the dark header.</span></div>
+        <label class="btn sm">${st.logo ? "Change" : "Add"}<input type="file" accept="image/*" id="logoFile" hidden></label>${st.logo ? `<button class="btn sm ghost" data-act="logo-remove">Remove</button>` : ""}
+      </div>
+      <button class="btn primary" style="width:100%;margin-top:12px" data-act="save-settings">Save details</button></div>
 
       <div class="section-h section"><h2 style="font-size:17px">Backup</h2></div>
       <div class="card pad"><p class="small muted" style="margin-top:0">Download everything as one file, or load a backup file back in.</p>
@@ -556,6 +609,11 @@ function settingsSheet() {
       </div>
       <p class="small muted" style="text-align:center;margin:20px 0 4px">Studio · made for ${esc(st.people.join(" & "))}</p>`,
     onMount: ov => {
+      ov.querySelector("#logoFile").onchange = async e => {
+        const f = e.target.files[0]; if (!f) return;
+        try { saveSettings({ logo: await shrinkImage(f, 360) }); toast("Logo saved"); refreshTop(settingsSheet); }
+        catch { toast("Couldn't read that image"); }
+      };
       ov.querySelector("#importFile").onchange = async e => {
         const f = e.target.files[0]; if (!f) return;
         try {
@@ -645,6 +703,7 @@ const ACT = {
   "pick-me": id => { CFG.me = id; saveCfg(); if (SHEETS.length) refreshTop(settingsSheet); render(); checkPush(); syncNow(true); },
   "push-on": () => turnOnPush(), "push-off": () => turnOffPush(), "push-test": () => sendTestPush(),
   "push-key": () => makeNotifyKey(), "push-worker": () => saveWorkerUrl(), "copy-worker": () => copyWorkerCode(),
+  "logo-remove": () => { saveSettings({ logo: "" }); refreshTop(settingsSheet); },
   "copy-token": () => copyText(CFG.sync.token, "Token copied. Keep it private"), "copy-text": id => copyText(id),
   "theme": id => { CFG.theme = id; saveCfg(); applyTheme(); refreshTop(settingsSheet); },
   "save-settings": () => {
@@ -653,6 +712,7 @@ const ACT = {
     const oldMe = ME();
     saveSettings({ bizName: v("bizName").trim(), bizTagline: v("bizTagline").trim(), bizPhone: v("bizPhone").trim(), bizEmail: v("bizEmail").trim(), bizAddress: v("bizAddress").trim(), bank: v("bank").trim(),
       invPrefix: v("invPrefix"), quotePrefix: v("quotePrefix"), terms: num(v("terms")) || 7, quoteValid: num(v("quoteValid")) || 14, vat: num(v("vat")), footer: v("footer").trim(),
+      website: v("website").trim().replace(/^https?:\/\//, "").replace(/\/$/, ""), promises: v("promises").split("\n").map(s => s.trim()).filter(Boolean),
       people: people.length === 2 ? people : S.settings.people, checklist: v("checklist").split("\n").map(s => s.trim()).filter(Boolean) });
     if (!S.settings.people.includes(oldMe)) { CFG.me = S.settings.people[0]; saveCfg(); }
     toast("Details saved"); refreshTop(settingsSheet);
