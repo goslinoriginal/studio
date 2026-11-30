@@ -102,6 +102,55 @@ function notesBlock(coll, rec) {
       <div style="margin-top:8px">${notes.length ? notes.map(n => `<div class="note"><small>${esc(n.by)} · ${timeAgo(n.ts)}</small><p>${esc(n.text)}</p></div>`).join("") : `<div class="small muted" style="padding:8px 0">No notes yet.</div>`}</div>
     </div></div>`;
 }
+/* ---------- Designs: links to what's been designed for a lead or client (e.g. Claude artifacts) ---------- */
+const fullUrl = u => (/^https?:\/\//i.test(u) ? u : "https://" + u);
+function linkSource(u) {
+  try { const h = new URL(fullUrl(u)).hostname.replace(/^www\./, ""); return /claude\.(ai|site)$/.test(h) ? "Claude" : /figma\.com$/.test(h) ? "Figma" : /canva\.com$/.test(h) ? "Canva" : /pages\.dev$|workers\.dev$/.test(h) ? "Cloudflare preview" : h; }
+  catch { return ""; }
+}
+function designsBlock(coll, rec) {
+  const ds = [...(rec.designs || [])].sort((a, b) => b.ts - a.ts);
+  return `<div class="section"><div class="section-h"><h2 style="font-size:17px">Designs</h2><button class="btn sm" data-act="add-design" data-coll="${coll}" data-id="${rec.id}">${icon("plus")}Add link</button></div>
+    ${ds.length ? `<div class="card list">${ds.map((d, i) => `<div class="row">
+        <a href="${esc(fullUrl(d.url))}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none">
+          <span class="av p-${i === 0 ? "accent" : "lilac"}">${icon("design", 'style="width:18px;height:18px"')}</span>
+          <span class="grow" style="min-width:0"><span class="t" style="display:block">${esc(d.title)}${i === 0 && ds.length > 1 ? ` <span class="pill p-sage" style="margin-left:4px">Latest</span>` : ""}</span>
+          <span class="s" style="display:block">${esc([linkSource(d.url), d.by, timeAgo(d.ts)].filter(Boolean).join(" · "))}${d.note ? `<br>${esc(d.note)}` : ""}</span></span></a>
+        <button class="icon-btn" data-act="edit-design" data-coll="${coll}" data-id="${rec.id}" data-did="${d.id}" aria-label="Edit link">${icon("edit")}</button></div>`).join("")}</div>`
+      : `<div class="small muted">No designs yet. When you design something for them in Claude, copy the artifact link and add it here.</div>`}</div>`;
+}
+function editDesign(coll, recId, did) {
+  const parent = get(coll, recId); if (!parent) return;
+  const cur = (parent.designs || []).find(d => d.id === did) || {};
+  const n = (parent.designs || []).length + 1;
+  formSheet({
+    title: cur.id ? "Edit design link" : "Add design link",
+    fields: [
+      { k: "url", label: "Link", type: "url", req: true, ph: "https://claude.ai/…" },
+      { k: "title", label: "Name", ph: n === 1 ? "Homepage — first draft" : `Design ${n}` },
+      { k: "note", label: "Note (optional)", ph: "What changed, what they said…" },
+    ],
+    rec: cur, saveLabel: cur.id ? "Save" : "Add link",
+    onMount: ov => {
+      const inp = ov.querySelector('[name="url"]');
+      if (!cur.id && navigator.clipboard && navigator.clipboard.readText) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "btn sm"; b.style.marginTop = "6px"; b.innerHTML = icon("copy") + "Paste link";
+        b.onclick = async () => { try { inp.value = (await navigator.clipboard.readText()).trim(); } catch { inp.focus(); toast("Long-press the box and tap Paste"); } };
+        inp.after(b);
+      }
+    },
+    onSave: r => {
+      const url = String(r.url || "").trim().match(/https?:\/\/\S+|[\w-]+(\.[\w-]+)+\S*/);
+      if (!url) { toast("That doesn't look like a link"); return; }
+      const p = get(coll, recId);
+      const d = { id: cur.id || uid(), url: url[0], title: r.title.trim() || (n === 1 ? "First design" : `Design ${n}`), note: r.note.trim(), ts: cur.ts || Date.now(), by: cur.by || ME() };
+      const list = (p.designs || []).filter(x => x.id !== d.id);
+      upsert(coll, { ...p, designs: [...list, d] });
+      toast(cur.id ? "Link updated" : "Design link added");
+    },
+    onDelete: cur.id ? () => { const p = get(coll, recId); upsert(coll, { ...p, designs: (p.designs || []).filter(x => x.id !== cur.id) }); toast("Link removed"); } : null,
+  });
+}
 function contactActions(r) {
   const b = [];
   if (r.phone) b.push(`<a class="btn sm" href="tel:${esc(r.phone.replace(/\s/g, ""))}">${icon("phone")}Call</a>`, `<a class="btn sm" href="${waLink(r.phone)}" target="_blank" rel="noopener">${icon("chat")}WhatsApp</a>`);
@@ -154,6 +203,7 @@ function leadDetail(id) {
         ["Possible value", num(l.value) ? money(l.value) : ""], ["Follow up", l.followUp ? niceDate(l.followUp, true) : ""], ["Notes", esc(l.notes)],
         ["Added", `${niceDate(ymd(l.createdAt), true)}${l.by ? " · last change by " + esc(l.by) : ""}`],
       ])}</div>
+      ${designsBlock("leads", l)}
       <div class="section"><div class="section-h"><h2 style="font-size:17px">Reminders</h2><button class="btn sm" data-act="new-task-for" data-id="${id}">${icon("bell")}Remind me</button></div>${linkedTasks(id) || `<div class="small muted">None yet.</div>`}</div>
       ${notesBlock("leads", l)}`,
     foot: `<button class="btn" data-act="edit-lead" data-id="${id}">${icon("edit")}Edit</button><button class="btn" data-act="quote-for-lead" data-id="${id}">${icon("doc")}Quote</button>`,
@@ -162,7 +212,8 @@ function leadDetail(id) {
 function convertLead(id) {
   const l = get("leads", id); if (!l) return;
   const existing = S.clients.find(c => c.business.trim().toLowerCase() === l.business.trim().toLowerCase());
-  const c = existing || upsert("clients", { business: l.business, contact: l.contact, phone: l.phone, email: l.email, address: l.area, industry: l.industry, website: "", notes: l.notes, log: [...(l.log || [])], fromLead: l.id });
+  let c = existing || upsert("clients", { business: l.business, contact: l.contact, phone: l.phone, email: l.email, address: l.area, industry: l.industry, website: "", notes: l.notes, log: [...(l.log || [])], designs: [...(l.designs || [])], fromLead: l.id });
+  if (existing && (l.designs || []).length) { const have = new Set((existing.designs || []).map(d => d.id)); c = upsert("clients", { ...existing, designs: [...(existing.designs || []), ...l.designs.filter(d => !have.has(d.id))] }); }
   upsert("leads", { ...l, stage: "won", clientId: c.id, followUp: "" });
   for (const d of S.docs) if (d.leadId === l.id && !d.clientId) upsert("docs", { ...d, clientId: c.id });
   closeAll(); toast(`${l.business} is now a client 🎉`);
@@ -213,6 +264,7 @@ function clientDetail(id) {
         ["Website", c.website ? `<a href="${esc(/^https?:/.test(c.website) ? c.website : "https://" + c.website)}" target="_blank" rel="noopener">${esc(c.website)}</a>` : ""],
         ["Domain", esc(c.domain)], ["Renews", c.renewal ? niceDate(c.renewal, true) : ""], ["Hosting", esc(c.hosting)], ["Notes", esc(c.notes)],
       ]) || `<span class="small muted">No details yet — tap Edit to add some.</span>`}</div>
+      ${designsBlock("clients", c)}
       <div class="section"><div class="section-h"><h2 style="font-size:17px">Jobs</h2><button class="btn sm" data-act="new-job-for" data-id="${id}">${icon("plus")}Job</button></div>
         ${jobs.length ? `<div class="card list">${jobs.map(jobRow).join("")}</div>` : `<div class="small muted">No jobs yet.</div>`}</div>
       <div class="section"><div class="section-h"><h2 style="font-size:17px">Quotes & invoices</h2><span style="display:flex;gap:6px"><button class="btn sm" data-act="new-quote-for" data-id="${id}">${icon("plus")}Quote</button><button class="btn sm" data-act="new-invoice-for" data-id="${id}">${icon("plus")}Invoice</button></span></div>
@@ -669,6 +721,8 @@ const ACT = {
     upsert(coll, { ...r, log: [...(r.log || []), { ts: Date.now(), by: ME(), text: v }] });
     refreshTop(() => ({ leads: leadDetail, clients: clientDetail, jobs: jobDetail })[coll](id));
   },
+  "add-design": (id, el) => editDesign(el.dataset.coll, id),
+  "edit-design": (id, el) => editDesign(el.dataset.coll, id, el.dataset.did),
   "new-task-for": id => editTask({ linkId: id, date: addDays(today(), 1) }),
   "new-job-for": id => editJob({ clientId: id }),
   "new-quote-for": id => editDoc(newDoc("quote", { clientId: id })),
