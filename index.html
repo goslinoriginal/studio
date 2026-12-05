@@ -395,6 +395,18 @@ const JOB_STATUS = [
   { k: "hold", label: "On hold", c: "bad" },
 ];
 const jobStatusOf = k => JOB_STATUS.find(s => s.k === k) || JOB_STATUS[0];
+// Have we made this client a website yet? Worked out from their jobs and website link,
+// unless you've set it by hand on the client.
+const SITE_TAGS = { none: { label: "No website yet", c: "butter" }, wip: { label: "Website in progress", c: "sky" }, hold: { label: "Website on hold", c: "bad" }, made: { label: "Website made", c: "sage" } };
+function siteTag(c) {
+  if (c.siteMade && SITE_TAGS[c.siteMade]) return c.siteMade;
+  const js = S.jobs.filter(j => j.clientId === c.id);
+  if (c.website || js.some(j => j.status === "live")) return "made";
+  if (js.some(j => j.status !== "hold")) return "wip";
+  if (js.length) return "hold";
+  return "none";
+}
+const siteTagPill = c => { const t = SITE_TAGS[siteTag(c)]; return `<span class="pill p-${t.c}">${t.label}</span>`; };
 const EXPENSE_CATS = ["Hosting", "Domain", "Software / AI", "Ads & marketing", "Data & airtime", "Transport", "Other"];
 const PAY_METHODS = ["EFT", "Cash", "Card", "SnapScan / Zapper", "Other"];
 
@@ -814,12 +826,16 @@ function clientsView() {
     }).join("");
   }
   if (!S.clients.length) return seg + `<div class="card empty" style="padding:40px 20px"><p style="font-size:16px;color:var(--ink);font-weight:600;margin:0 0 6px">No clients yet</p>When a lead says yes, tap “Make them a client” on the lead — or add a client straight away.<br><br><button class="btn primary" data-act="new-client">${icon("plus")}Add a client</button></div>`;
-  const cs = [...S.clients].sort((a, b) => a.business.localeCompare(b.business));
-  return seg + `<div class="card list">${cs.map(c => {
+  const counts = { none: 0, wip: 0, hold: 0, made: 0 }; for (const c of S.clients) counts[siteTag(c)]++;
+  const f = UI.siteFilter || "all";
+  const filters = `<div class="chips" style="padding-top:0"><button class="chip ${f === "all" ? "on" : ""}" data-act="site-filter" data-id="all">All</button>${Object.entries(SITE_TAGS).filter(([k]) => counts[k] || f === k).map(([k, t]) => `<button class="chip ${f === k ? "on" : ""}" data-act="site-filter" data-id="${k}">${t.label}<i>${counts[k]}</i></button>`).join("")}</div>`;
+  const cs = [...S.clients].filter(c => f === "all" || siteTag(c) === f).sort((a, b) => a.business.localeCompare(b.business));
+  if (!cs.length) return seg + filters + `<div class="card empty" style="padding:30px 20px">No clients here.</div>`;
+  return seg + filters + `<div class="card list">${cs.map(c => {
     const owed = S.docs.filter(d => d.clientId === c.id && d.type === "invoice" && ["sent", "part", "overdue"].includes(invStatus(d))).reduce((a, d) => a + balance(d), 0);
     const jobs = S.jobs.filter(j => j.clientId === c.id);
     return `<button class="row" data-act="client" data-id="${c.id}"><span class="av p-sage">${esc(initials(c.business))}</span>
-      <span class="grow"><span class="t" style="display:block">${esc(c.business)}</span><span class="s" style="display:block">${esc([c.contact, c.phone].filter(Boolean).join(" · ") || c.email || "")}</span></span>
+      <span class="grow"><span class="t" style="display:block">${esc(c.business)}</span><span class="s" style="display:block">${esc([c.contact, c.phone].filter(Boolean).join(" · ") || c.email || "")}</span><span style="display:block;margin-top:5px">${siteTagPill(c)}</span></span>
       <span class="amt">${owed > 0 ? `<span class="pill p-butter">${moneyShort(owed)} owed</span>` : num(c.monthly) ? `<span class="pill p-sage">${moneyShort(c.monthly)}/m</span>` : ""}<small>${jobs.length} job${jobs.length === 1 ? "" : "s"}</small></span></button>`;
   }).join("")}</div>`;
 }
@@ -1322,6 +1338,7 @@ const CLIENT_FIELDS = () => [
   { k: "contact", label: "Contact person", half: true }, { k: "phone", label: "Phone", type: "tel", half: true },
   { k: "email", label: "Email", type: "email", half: true }, { k: "industry", label: "Type of business", half: true },
   { k: "address", label: "Address", type: "textarea", ph: "Shows on their invoices" },
+  { k: "siteMade", label: "Have we made their website?", type: "select", options: [["", "Work it out from their jobs"], ["none", "No, not yet"], ["wip", "In progress"], ["hold", "On hold"], ["made", "Yes, website made"]], hint: "Leave on “work it out” and it updates itself when a job goes live" },
   { k: "website", label: "Their website (once live)", type: "url", half: true, ph: "www.theirsite.co.za" },
   { k: "domain", label: "Domain name", half: true, ph: "theirsite.co.za" },
   { k: "renewal", label: "Domain / hosting renews on", type: "date", half: true, hint: "You'll get a heads-up 30 days before" },
@@ -1349,7 +1366,7 @@ function clientDetail(id) {
   const owed = docs.filter(d => d.type === "invoice" && ["sent", "part", "overdue"].includes(invStatus(d))).reduce((a, d) => a + balance(d), 0);
   openSheet({
     key: "client:" + id, title: esc(c.business),
-    body: `${contactActions(c)}
+    body: `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${siteTagPill(c)}</div>${contactActions(c)}
       <div class="stats" style="grid-template-columns:repeat(3,1fr)">
         <div class="card stat"><small>Paid you</small><b style="font-size:19px">${moneyShort(paid)}</b></div>
         <div class="card stat"><small>Owes</small><b style="font-size:19px;color:${owed ? "var(--butter)" : "inherit"}">${moneyShort(owed)}</b></div>
@@ -1817,6 +1834,7 @@ const ACT = {
     upsert(coll, { ...r, log: [...(r.log || []), { ts: Date.now(), by: ME(), text: v }] });
     refreshTop(() => ({ leads: leadDetail, clients: clientDetail, jobs: jobDetail })[coll](id));
   },
+  "site-filter": id => { UI.siteFilter = id; render(); },
   "add-design": (id, el) => editDesign(el.dataset.coll, id),
   "edit-design": (id, el) => editDesign(el.dataset.coll, id, el.dataset.did),
   "new-task-for": id => editTask({ linkId: id, date: addDays(today(), 1) }),

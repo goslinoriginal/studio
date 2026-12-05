@@ -195,12 +195,16 @@ function clientsView() {
     }).join("");
   }
   if (!S.clients.length) return seg + `<div class="card empty" style="padding:40px 20px"><p style="font-size:16px;color:var(--ink);font-weight:600;margin:0 0 6px">No clients yet</p>When a lead says yes, tap “Make them a client” on the lead — or add a client straight away.<br><br><button class="btn primary" data-act="new-client">${icon("plus")}Add a client</button></div>`;
-  const cs = [...S.clients].sort((a, b) => a.business.localeCompare(b.business));
-  return seg + `<div class="card list">${cs.map(c => {
+  const counts = { none: 0, wip: 0, hold: 0, made: 0 }; for (const c of S.clients) counts[siteTag(c)]++;
+  const f = UI.siteFilter || "all";
+  const filters = `<div class="chips" style="padding-top:0"><button class="chip ${f === "all" ? "on" : ""}" data-act="site-filter" data-id="all">All</button>${Object.entries(SITE_TAGS).filter(([k]) => counts[k] || f === k).map(([k, t]) => `<button class="chip ${f === k ? "on" : ""}" data-act="site-filter" data-id="${k}">${t.label}<i>${counts[k]}</i></button>`).join("")}</div>`;
+  const cs = [...S.clients].filter(c => f === "all" || siteTag(c) === f).sort((a, b) => a.business.localeCompare(b.business));
+  if (!cs.length) return seg + filters + `<div class="card empty" style="padding:30px 20px">No clients here.</div>`;
+  return seg + filters + `<div class="card list">${cs.map(c => {
     const owed = S.docs.filter(d => d.clientId === c.id && d.type === "invoice" && ["sent", "part", "overdue"].includes(invStatus(d))).reduce((a, d) => a + balance(d), 0);
     const jobs = S.jobs.filter(j => j.clientId === c.id);
     return `<button class="row" data-act="client" data-id="${c.id}"><span class="av p-sage">${esc(initials(c.business))}</span>
-      <span class="grow"><span class="t" style="display:block">${esc(c.business)}</span><span class="s" style="display:block">${esc([c.contact, c.phone].filter(Boolean).join(" · ") || c.email || "")}</span></span>
+      <span class="grow"><span class="t" style="display:block">${esc(c.business)}</span><span class="s" style="display:block">${esc([c.contact, c.phone].filter(Boolean).join(" · ") || c.email || "")}</span><span style="display:block;margin-top:5px">${siteTagPill(c)}</span></span>
       <span class="amt">${owed > 0 ? `<span class="pill p-butter">${moneyShort(owed)} owed</span>` : num(c.monthly) ? `<span class="pill p-sage">${moneyShort(c.monthly)}/m</span>` : ""}<small>${jobs.length} job${jobs.length === 1 ? "" : "s"}</small></span></button>`;
   }).join("")}</div>`;
 }

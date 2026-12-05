@@ -102,6 +102,18 @@ const JOB_STATUS = [
   { k: "hold", label: "On hold", c: "bad" },
 ];
 const jobStatusOf = k => JOB_STATUS.find(s => s.k === k) || JOB_STATUS[0];
+// Have we made this client a website yet? Worked out from their jobs and website link,
+// unless you've set it by hand on the client.
+const SITE_TAGS = { none: { label: "No website yet", c: "butter" }, wip: { label: "Website in progress", c: "sky" }, hold: { label: "Website on hold", c: "bad" }, made: { label: "Website made", c: "sage" } };
+function siteTag(c) {
+  if (c.siteMade && SITE_TAGS[c.siteMade]) return c.siteMade;
+  const js = S.jobs.filter(j => j.clientId === c.id);
+  if (c.website || js.some(j => j.status === "live")) return "made";
+  if (js.some(j => j.status !== "hold")) return "wip";
+  if (js.length) return "hold";
+  return "none";
+}
+const siteTagPill = c => { const t = SITE_TAGS[siteTag(c)]; return `<span class="pill p-${t.c}">${t.label}</span>`; };
 const EXPENSE_CATS = ["Hosting", "Domain", "Software / AI", "Ads & marketing", "Data & airtime", "Transport", "Other"];
 const PAY_METHODS = ["EFT", "Cash", "Card", "SnapScan / Zapper", "Other"];
 

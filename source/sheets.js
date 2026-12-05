@@ -226,6 +226,7 @@ const CLIENT_FIELDS = () => [
   { k: "contact", label: "Contact person", half: true }, { k: "phone", label: "Phone", type: "tel", half: true },
   { k: "email", label: "Email", type: "email", half: true }, { k: "industry", label: "Type of business", half: true },
   { k: "address", label: "Address", type: "textarea", ph: "Shows on their invoices" },
+  { k: "siteMade", label: "Have we made their website?", type: "select", options: [["", "Work it out from their jobs"], ["none", "No, not yet"], ["wip", "In progress"], ["hold", "On hold"], ["made", "Yes, website made"]], hint: "Leave on “work it out” and it updates itself when a job goes live" },
   { k: "website", label: "Their website (once live)", type: "url", half: true, ph: "www.theirsite.co.za" },
   { k: "domain", label: "Domain name", half: true, ph: "theirsite.co.za" },
   { k: "renewal", label: "Domain / hosting renews on", type: "date", half: true, hint: "You'll get a heads-up 30 days before" },
@@ -253,7 +254,7 @@ function clientDetail(id) {
   const owed = docs.filter(d => d.type === "invoice" && ["sent", "part", "overdue"].includes(invStatus(d))).reduce((a, d) => a + balance(d), 0);
   openSheet({
     key: "client:" + id, title: esc(c.business),
-    body: `${contactActions(c)}
+    body: `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${siteTagPill(c)}</div>${contactActions(c)}
       <div class="stats" style="grid-template-columns:repeat(3,1fr)">
         <div class="card stat"><small>Paid you</small><b style="font-size:19px">${moneyShort(paid)}</b></div>
         <div class="card stat"><small>Owes</small><b style="font-size:19px;color:${owed ? "var(--butter)" : "inherit"}">${moneyShort(owed)}</b></div>
@@ -721,6 +722,7 @@ const ACT = {
     upsert(coll, { ...r, log: [...(r.log || []), { ts: Date.now(), by: ME(), text: v }] });
     refreshTop(() => ({ leads: leadDetail, clients: clientDetail, jobs: jobDetail })[coll](id));
   },
+  "site-filter": id => { UI.siteFilter = id; render(); },
   "add-design": (id, el) => editDesign(el.dataset.coll, id),
   "edit-design": (id, el) => editDesign(el.dataset.coll, id, el.dataset.did),
   "new-task-for": id => editTask({ linkId: id, date: addDays(today(), 1) }),
