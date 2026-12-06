@@ -90,6 +90,13 @@ const LEAD_STAGES = [
   { k: "lost", label: "Not now", c: "" },
 ];
 const OPEN_STAGES = ["new", "contacted", "meeting", "quoted"];
+// How keen you are on a lead, and whether you've built them a demo website yet.
+const PRIORITIES = [{ k: "hot", label: "Hot", c: "accent", rank: 0 }, { k: "warm", label: "Warm", c: "butter", rank: 1 }, { k: "cold", label: "Cold", c: "sky", rank: 3 }];
+const prioOf = k => PRIORITIES.find(p => p.k === k);
+const prioRank = l => (prioOf(l.priority) || { rank: 2 }).rank;
+const DEMO = [{ k: "", label: "No demo yet" }, { k: "made", label: "Demo made", c: "lilac" }, { k: "shown", label: "Demo shown", c: "sage" }];
+const demoOf = k => DEMO.find(d => d.k === (k || "")) || DEMO[0];
+const LEAD_SORTS = [["priority", "Priority"], ["followup", "Follow-up date"], ["value", "Value"], ["newest", "Newest"], ["name", "A–Z"]];
 const stageOf = k => LEAD_STAGES.find(s => s.k === k) || LEAD_STAGES[0];
 const LEAD_SOURCES = ["Walked past", "Google Maps", "Facebook", "Instagram", "Referral", "Cold call", "Other"];
 const SITE_STATUS = ["No website", "Outdated website", "Facebook page only", "Has a decent site"];

@@ -383,6 +383,13 @@ const LEAD_STAGES = [
   { k: "lost", label: "Not now", c: "" },
 ];
 const OPEN_STAGES = ["new", "contacted", "meeting", "quoted"];
+// How keen you are on a lead, and whether you've built them a demo website yet.
+const PRIORITIES = [{ k: "hot", label: "Hot", c: "accent", rank: 0 }, { k: "warm", label: "Warm", c: "butter", rank: 1 }, { k: "cold", label: "Cold", c: "sky", rank: 3 }];
+const prioOf = k => PRIORITIES.find(p => p.k === k);
+const prioRank = l => (prioOf(l.priority) || { rank: 2 }).rank;
+const DEMO = [{ k: "", label: "No demo yet" }, { k: "made", label: "Demo made", c: "lilac" }, { k: "shown", label: "Demo shown", c: "sage" }];
+const demoOf = k => DEMO.find(d => d.k === (k || "")) || DEMO[0];
+const LEAD_SORTS = [["priority", "Priority"], ["followup", "Follow-up date"], ["value", "Value"], ["newest", "Newest"], ["name", "A–Z"]];
 const stageOf = k => LEAD_STAGES.find(s => s.k === k) || LEAD_STAGES[0];
 const LEAD_SOURCES = ["Walked past", "Google Maps", "Facebook", "Instagram", "Referral", "Cold call", "Other"];
 const SITE_STATUS = ["No website", "Outdated website", "Facebook page only", "Has a decent site"];
@@ -633,7 +640,7 @@ function inPeriod(dateStr, period) {
    Screens
    ===================================================================== */
 let VIEW = "home";
-const UI = { leadStage: "open", clientSeg: "clients", moneySeg: "invoices", period: "month", taskFilter: "all", q: "" };
+const UI = { leadSort: localStorage.getItem("studio_leadsort") || "priority", leadDemo: false, leadStage: "open", clientSeg: "clients", moneySeg: "invoices", period: "month", taskFilter: "all", q: "" };
 const wide = () => matchMedia("(min-width:1000px)").matches;
 matchMedia("(min-width:1000px)").addEventListener("change", () => render());
 
@@ -791,24 +798,47 @@ function leadsView() {
     ${LEAD_STAGES.map(s => `<button class="chip ${UI.leadStage === s.k ? "on" : ""}" data-act="lead-stage" data-id="${s.k}">${s.label}<i>${counts[s.k]}</i></button>`).join("")}
   </div>`;
   if (!S.leads.length) return chips + `<div class="card empty" style="padding:40px 20px"><p style="font-size:16px;color:var(--ink);font-weight:600;margin:0 0 6px">No leads yet</p>Every business you spot with no website (or a bad one) goes here. Add it, then move it along as you talk to them.<br><br><button class="btn primary" data-act="new-lead">${icon("plus")}Add your first lead</button></div>`;
+  const demos = S.leads.filter(l => l.demo && OPEN_STAGES.includes(l.stage)).length;
+  const tools = `<div style="display:flex;gap:8px;align-items:center;margin:2px 0 10px;flex-wrap:wrap">
+    <label class="small muted" style="display:flex;align-items:center;gap:6px">Sort
+      <select id="leadSort" style="border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600">${LEAD_SORTS.map(([k, l]) => `<option value="${k}" ${UI.leadSort === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    <button class="chip ${UI.leadDemo ? "on" : ""}" data-act="lead-demo-filter">${icon("globe", 'style="width:14px;height:14px"')} Has a demo<i>${demos}</i></button>
+  </div>`;
+  const keep = l => !UI.leadDemo || l.demo;
   if (UI.leadStage === "open" && wide()) {
-    return chips + `<div class="board">${OPEN_STAGES.map(k => {
-      const s = stageOf(k), ls = S.leads.filter(l => l.stage === k).sort(byFollowUp);
+    return chips + tools + `<div class="board">${OPEN_STAGES.map(k => {
+      const s = stageOf(k), ls = sortLeads(S.leads.filter(l => l.stage === k && keep(l)));
       return `<div class="col"><h3><span class="dot" style="background:var(--${s.c})"></span>${s.label}<i>${ls.length}</i></h3>
         ${ls.map(l => `<button class="mini" data-act="lead" data-id="${l.id}"><b>${esc(l.business)}</b><span>${esc([l.area, l.siteStatus].filter(Boolean).join(" · "))}</span>
+          ${leadTags(l) ? `<span style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${leadTags(l)}</span>` : ""}
           ${l.followUp || num(l.value) ? `<span style="display:flex;justify-content:space-between;margin-top:6px">${l.followUp ? `<span class="pill ${l.followUp <= today() ? "p-accent" : ""}">${icon("bell", 'style="width:12px;height:12px"')}${niceDate(l.followUp)}</span>` : "<span></span>"}${num(l.value) ? `<b style="font-size:12.5px">${moneyShort(l.value)}</b>` : ""}</span>` : ""}</button>`).join("") || `<div class="small muted" style="padding:8px">Empty</div>`}
       </div>`;
     }).join("")}</div>`;
   }
-  const ls = S.leads.filter(l => UI.leadStage === "open" ? OPEN_STAGES.includes(l.stage) : l.stage === UI.leadStage).sort(byFollowUp);
-  return chips + `<div class="card list">${ls.length ? ls.map(leadRow).join("") : `<div class="empty">No leads here.</div>`}</div>`;
+  const ls = sortLeads(S.leads.filter(l => (UI.leadStage === "open" ? OPEN_STAGES.includes(l.stage) : l.stage === UI.leadStage) && keep(l)));
+  return chips + tools + `<div class="card list">${ls.length ? ls.map(leadRow).join("") : `<div class="empty">No leads here.</div>`}</div>`;
 }
 const byFollowUp = (a, b) => (a.followUp || "9999") < (b.followUp || "9999") ? -1 : (a.followUp || "9999") > (b.followUp || "9999") ? 1 : b.updatedAt - a.updatedAt;
+function sortLeads(ls) {
+  const by = {
+    priority: (a, b) => prioRank(a) - prioRank(b) || byFollowUp(a, b),
+    followup: byFollowUp,
+    value: (a, b) => num(b.value) - num(a.value) || prioRank(a) - prioRank(b),
+    newest: (a, b) => (b.createdAt || 0) - (a.createdAt || 0),
+    name: (a, b) => a.business.localeCompare(b.business),
+  }[UI.leadSort] || byFollowUp;
+  return [...ls].sort(by);
+}
+function leadTags(l) {
+  const p = prioOf(l.priority), d = demoOf(l.demo);
+  return (p ? `<span class="pill p-${p.c}">${p.k === "hot" ? "🔥 " : ""}${p.label}</span>` : "") + (l.demo ? `<span class="pill p-${d.c}">${icon("globe", 'style="width:12px;height:12px"')}${d.label}</span>` : "");
+}
 function leadRow(l) {
-  const s = stageOf(l.stage);
+  const s = stageOf(l.stage), tags = leadTags(l);
   return `<button class="row" data-act="lead" data-id="${l.id}"><span class="av p-${s.c || "x"}">${esc(initials(l.business))}</span>
     <span class="grow"><span class="t" style="display:block">${esc(l.business)}</span>
-    <span class="s" style="display:block">${esc([l.area, l.siteStatus].filter(Boolean).join(" · ") || l.contact || "")}${l.followUp && OPEN_STAGES.includes(l.stage) ? ` · <span style="color:${l.followUp <= today() ? "var(--accent)" : "inherit"}">follow up ${niceDate(l.followUp)}</span>` : ""}</span></span>
+    <span class="s" style="display:block">${esc([l.area, l.siteStatus].filter(Boolean).join(" · ") || l.contact || "")}${l.followUp && OPEN_STAGES.includes(l.stage) ? ` · <span style="color:${l.followUp <= today() ? "var(--accent)" : "inherit"}">follow up ${niceDate(l.followUp)}</span>` : ""}</span>
+    ${tags ? `<span style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px">${tags}</span>` : ""}</span>
     <span class="amt"><span class="pill p-${s.c}">${s.label}</span>${num(l.value) ? `<small>${moneyShort(l.value)}</small>` : ""}</span></button>`;
 }
 
@@ -1285,6 +1315,9 @@ const LEAD_FIELDS = () => [
   { k: "siteStatus", label: "Their website now", type: "select", options: SITE_STATUS, half: true },
   { k: "website", label: "Current site / Facebook link", type: "url", half: true },
   { k: "stage", label: "Stage", type: "select", options: LEAD_STAGES.map(s => [s.k, s.label]), half: true },
+  { k: "priority", label: "Priority", type: "select", options: [["", "Not set"], ...PRIORITIES.map(p => [p.k, p.label])], half: true },
+  { k: "demo", label: "Demo website", type: "select", options: DEMO.map(d => [d.k, d.label]), half: true },
+  { k: "demoUrl", label: "Demo link (optional)", type: "url", ph: "https://… (or add it under Designs)" },
   { k: "value", label: "Possible value (R)", type: "money", half: true, ph: "2500" },
   { k: "owner", label: "Who's handling it", type: "select", options: whoOptions(), half: true, def: ME() },
   { k: "followUp", label: "Follow up on", type: "date", half: true, hint: "Shows on Home when it's due" },
@@ -1302,10 +1335,15 @@ function leadDetail(id) {
   const s = stageOf(l.stage);
   openSheet({
     key: "lead:" + id, title: esc(l.business),
-    body: `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="pill p-${s.c}">${s.label}</span>${l.siteStatus ? `<span class="pill">${esc(l.siteStatus)}</span>` : ""}${l.owner && l.owner !== "Both" ? `<span class="pill">${esc(l.owner)}</span>` : ""}</div>
+    body: `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="pill p-${s.c}">${s.label}</span>${leadTags(l)}${l.siteStatus ? `<span class="pill">${esc(l.siteStatus)}</span>` : ""}${l.owner && l.owner !== "Both" ? `<span class="pill">${esc(l.owner)}</span>` : ""}</div>
       ${contactActions(l)}
       <div class="card pad"><div class="small muted" style="font-weight:600;margin-bottom:8px">Move to</div>
         <div class="chips" style="padding-bottom:2px;flex-wrap:wrap">${LEAD_STAGES.map(st => `<button class="chip ${l.stage === st.k ? "on" : ""}" data-act="lead-move" data-id="${id}" data-stage="${st.k}">${st.label}</button>`).join("")}</div>
+        <div class="small muted" style="font-weight:600;margin:12px 0 8px">Priority</div>
+        <div class="chips" style="padding-bottom:2px;flex-wrap:wrap">${PRIORITIES.map(p => `<button class="chip ${l.priority === p.k ? "on" : ""}" data-act="lead-prio" data-id="${id}" data-p="${p.k}">${p.k === "hot" ? "🔥 " : ""}${p.label}</button>`).join("")}</div>
+        <div class="small muted" style="font-weight:600;margin:12px 0 8px">Demo website</div>
+        <div class="chips" style="padding-bottom:2px;flex-wrap:wrap">${DEMO.map(d => `<button class="chip ${(l.demo || "") === d.k ? "on" : ""}" data-act="lead-demo" data-id="${id}" data-d="${d.k}">${d.label}</button>`).join("")}</div>
+        ${demoLink(l) ? `<a class="btn" style="width:100%;margin-top:10px" href="${esc(fullUrl(demoLink(l)))}" target="_blank" rel="noopener">${icon("globe")}Open their demo</a>` : ""}
       </div>
       ${l.clientId && get("clients", l.clientId) ? `<button class="btn" style="width:100%;margin-top:12px" data-act="client" data-id="${l.clientId}">${icon("clients")}Open client: ${esc(clientName(l.clientId))}</button>`
         : `<button class="btn primary" style="width:100%;margin-top:12px" data-act="convert-lead" data-id="${id}">${icon("star")}They said yes — make them a client</button>`}
@@ -1321,6 +1359,8 @@ function leadDetail(id) {
     foot: `<button class="btn" data-act="edit-lead" data-id="${id}">${icon("edit")}Edit</button><button class="btn" data-act="quote-for-lead" data-id="${id}">${icon("doc")}Quote</button>`,
   });
 }
+// The demo to open: the link on the lead, or else the newest design link.
+const demoLink = l => l.demoUrl || (l.demo && (l.designs || []).length ? [...l.designs].sort((a, b) => b.ts - a.ts)[0].url : "");
 function convertLead(id) {
   const l = get("leads", id); if (!l) return;
   const existing = S.clients.find(c => c.business.trim().toLowerCase() === l.business.trim().toLowerCase());
@@ -1822,6 +1862,15 @@ const ACT = {
   "task": id => editTask({ ...get("tasks", id) }), "payment": id => editPayment({ ...get("payments", id) }), "expense": id => editExpense({ ...get("expenses", id) }),
   "edit-lead": id => editLead({ ...get("leads", id) }, r => refreshIfOpen("lead:" + r.id, () => leadDetail(r.id))),
   "edit-client": id => editClient({ ...get("clients", id) }), "edit-job": id => editJob({ ...get("jobs", id) }), "edit-doc": id => editDoc(JSON.parse(JSON.stringify(get("docs", id)))),
+  "lead-prio": (id, el) => { const l = get("leads", id); upsert("leads", { ...l, priority: l.priority === el.dataset.p ? "" : el.dataset.p }); refreshTop(() => leadDetail(id)); },
+  "lead-demo": (id, el) => {
+    const l = get("leads", id), d = el.dataset.d;
+    if ((l.demo || "") === d) return;
+    upsert("leads", { ...l, demo: d, ...(d ? { [d === "made" ? "demoMadeAt" : "demoShownAt"]: Date.now() } : {}), log: [...(l.log || []), { ts: Date.now(), by: ME(), text: d === "made" ? "Made a demo website" : d === "shown" ? "Showed them the demo" : "Demo marked as not made" }] });
+    refreshTop(() => leadDetail(id));
+    if (d === "made" && !demoLink(get("leads", id))) toast("Add the demo's link under Designs so you can open it here");
+  },
+  "lead-demo-filter": () => { UI.leadDemo = !UI.leadDemo; render(); },
   "lead-move": (id, el) => { const l = get("leads", id); upsert("leads", { ...l, stage: el.dataset.stage, log: [...(l.log || []), { ts: Date.now(), by: ME(), text: `Moved to “${stageOf(el.dataset.stage).label}”` }] }); refreshTop(() => leadDetail(id)); if (el.dataset.stage === "won" && !l.clientId) toast("Nice! Tap “make them a client” when ready"); },
   "convert-lead": id => convertLead(id),
   "job-move": (id, el) => { const j = get("jobs", id); upsert("jobs", { ...j, status: el.dataset.stage }); refreshTop(() => jobDetail(id)); if (el.dataset.stage === "live") toast("Site is live 🎉 Don't forget the final invoice"); },
@@ -1916,6 +1965,9 @@ const ACT = {
     download(`studio-money-${today()}.csv`, rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n"), "text/csv");
   },
 };
+document.addEventListener("change", e => {
+  if (e.target.id === "leadSort") { UI.leadSort = e.target.value; try { localStorage.setItem("studio_leadsort", UI.leadSort); } catch {} render(); }
+});
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const act = el.dataset.act, fn = ACT[act]; if (!fn) return;

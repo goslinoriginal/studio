@@ -173,6 +173,9 @@ const LEAD_FIELDS = () => [
   { k: "siteStatus", label: "Their website now", type: "select", options: SITE_STATUS, half: true },
   { k: "website", label: "Current site / Facebook link", type: "url", half: true },
   { k: "stage", label: "Stage", type: "select", options: LEAD_STAGES.map(s => [s.k, s.label]), half: true },
+  { k: "priority", label: "Priority", type: "select", options: [["", "Not set"], ...PRIORITIES.map(p => [p.k, p.label])], half: true },
+  { k: "demo", label: "Demo website", type: "select", options: DEMO.map(d => [d.k, d.label]), half: true },
+  { k: "demoUrl", label: "Demo link (optional)", type: "url", ph: "https://… (or add it under Designs)" },
   { k: "value", label: "Possible value (R)", type: "money", half: true, ph: "2500" },
   { k: "owner", label: "Who's handling it", type: "select", options: whoOptions(), half: true, def: ME() },
   { k: "followUp", label: "Follow up on", type: "date", half: true, hint: "Shows on Home when it's due" },
@@ -190,10 +193,15 @@ function leadDetail(id) {
   const s = stageOf(l.stage);
   openSheet({
     key: "lead:" + id, title: esc(l.business),
-    body: `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="pill p-${s.c}">${s.label}</span>${l.siteStatus ? `<span class="pill">${esc(l.siteStatus)}</span>` : ""}${l.owner && l.owner !== "Both" ? `<span class="pill">${esc(l.owner)}</span>` : ""}</div>
+    body: `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="pill p-${s.c}">${s.label}</span>${leadTags(l)}${l.siteStatus ? `<span class="pill">${esc(l.siteStatus)}</span>` : ""}${l.owner && l.owner !== "Both" ? `<span class="pill">${esc(l.owner)}</span>` : ""}</div>
       ${contactActions(l)}
       <div class="card pad"><div class="small muted" style="font-weight:600;margin-bottom:8px">Move to</div>
         <div class="chips" style="padding-bottom:2px;flex-wrap:wrap">${LEAD_STAGES.map(st => `<button class="chip ${l.stage === st.k ? "on" : ""}" data-act="lead-move" data-id="${id}" data-stage="${st.k}">${st.label}</button>`).join("")}</div>
+        <div class="small muted" style="font-weight:600;margin:12px 0 8px">Priority</div>
+        <div class="chips" style="padding-bottom:2px;flex-wrap:wrap">${PRIORITIES.map(p => `<button class="chip ${l.priority === p.k ? "on" : ""}" data-act="lead-prio" data-id="${id}" data-p="${p.k}">${p.k === "hot" ? "🔥 " : ""}${p.label}</button>`).join("")}</div>
+        <div class="small muted" style="font-weight:600;margin:12px 0 8px">Demo website</div>
+        <div class="chips" style="padding-bottom:2px;flex-wrap:wrap">${DEMO.map(d => `<button class="chip ${(l.demo || "") === d.k ? "on" : ""}" data-act="lead-demo" data-id="${id}" data-d="${d.k}">${d.label}</button>`).join("")}</div>
+        ${demoLink(l) ? `<a class="btn" style="width:100%;margin-top:10px" href="${esc(fullUrl(demoLink(l)))}" target="_blank" rel="noopener">${icon("globe")}Open their demo</a>` : ""}
       </div>
       ${l.clientId && get("clients", l.clientId) ? `<button class="btn" style="width:100%;margin-top:12px" data-act="client" data-id="${l.clientId}">${icon("clients")}Open client: ${esc(clientName(l.clientId))}</button>`
         : `<button class="btn primary" style="width:100%;margin-top:12px" data-act="convert-lead" data-id="${id}">${icon("star")}They said yes — make them a client</button>`}
@@ -209,6 +217,8 @@ function leadDetail(id) {
     foot: `<button class="btn" data-act="edit-lead" data-id="${id}">${icon("edit")}Edit</button><button class="btn" data-act="quote-for-lead" data-id="${id}">${icon("doc")}Quote</button>`,
   });
 }
+// The demo to open: the link on the lead, or else the newest design link.
+const demoLink = l => l.demoUrl || (l.demo && (l.designs || []).length ? [...l.designs].sort((a, b) => b.ts - a.ts)[0].url : "");
 function convertLead(id) {
   const l = get("leads", id); if (!l) return;
   const existing = S.clients.find(c => c.business.trim().toLowerCase() === l.business.trim().toLowerCase());
@@ -710,6 +720,15 @@ const ACT = {
   "task": id => editTask({ ...get("tasks", id) }), "payment": id => editPayment({ ...get("payments", id) }), "expense": id => editExpense({ ...get("expenses", id) }),
   "edit-lead": id => editLead({ ...get("leads", id) }, r => refreshIfOpen("lead:" + r.id, () => leadDetail(r.id))),
   "edit-client": id => editClient({ ...get("clients", id) }), "edit-job": id => editJob({ ...get("jobs", id) }), "edit-doc": id => editDoc(JSON.parse(JSON.stringify(get("docs", id)))),
+  "lead-prio": (id, el) => { const l = get("leads", id); upsert("leads", { ...l, priority: l.priority === el.dataset.p ? "" : el.dataset.p }); refreshTop(() => leadDetail(id)); },
+  "lead-demo": (id, el) => {
+    const l = get("leads", id), d = el.dataset.d;
+    if ((l.demo || "") === d) return;
+    upsert("leads", { ...l, demo: d, ...(d ? { [d === "made" ? "demoMadeAt" : "demoShownAt"]: Date.now() } : {}), log: [...(l.log || []), { ts: Date.now(), by: ME(), text: d === "made" ? "Made a demo website" : d === "shown" ? "Showed them the demo" : "Demo marked as not made" }] });
+    refreshTop(() => leadDetail(id));
+    if (d === "made" && !demoLink(get("leads", id))) toast("Add the demo's link under Designs so you can open it here");
+  },
+  "lead-demo-filter": () => { UI.leadDemo = !UI.leadDemo; render(); },
   "lead-move": (id, el) => { const l = get("leads", id); upsert("leads", { ...l, stage: el.dataset.stage, log: [...(l.log || []), { ts: Date.now(), by: ME(), text: `Moved to “${stageOf(el.dataset.stage).label}”` }] }); refreshTop(() => leadDetail(id)); if (el.dataset.stage === "won" && !l.clientId) toast("Nice! Tap “make them a client” when ready"); },
   "convert-lead": id => convertLead(id),
   "job-move": (id, el) => { const j = get("jobs", id); upsert("jobs", { ...j, status: el.dataset.stage }); refreshTop(() => jobDetail(id)); if (el.dataset.stage === "live") toast("Site is live 🎉 Don't forget the final invoice"); },
@@ -804,6 +823,9 @@ const ACT = {
     download(`studio-money-${today()}.csv`, rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n"), "text/csv");
   },
 };
+document.addEventListener("change", e => {
+  if (e.target.id === "leadSort") { UI.leadSort = e.target.value; try { localStorage.setItem("studio_leadsort", UI.leadSort); } catch {} render(); }
+});
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const act = el.dataset.act, fn = ACT[act]; if (!fn) return;

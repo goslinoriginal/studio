@@ -2,7 +2,7 @@
    Screens
    ===================================================================== */
 let VIEW = "home";
-const UI = { leadStage: "open", clientSeg: "clients", moneySeg: "invoices", period: "month", taskFilter: "all", q: "" };
+const UI = { leadSort: localStorage.getItem("studio_leadsort") || "priority", leadDemo: false, leadStage: "open", clientSeg: "clients", moneySeg: "invoices", period: "month", taskFilter: "all", q: "" };
 const wide = () => matchMedia("(min-width:1000px)").matches;
 matchMedia("(min-width:1000px)").addEventListener("change", () => render());
 
@@ -160,24 +160,47 @@ function leadsView() {
     ${LEAD_STAGES.map(s => `<button class="chip ${UI.leadStage === s.k ? "on" : ""}" data-act="lead-stage" data-id="${s.k}">${s.label}<i>${counts[s.k]}</i></button>`).join("")}
   </div>`;
   if (!S.leads.length) return chips + `<div class="card empty" style="padding:40px 20px"><p style="font-size:16px;color:var(--ink);font-weight:600;margin:0 0 6px">No leads yet</p>Every business you spot with no website (or a bad one) goes here. Add it, then move it along as you talk to them.<br><br><button class="btn primary" data-act="new-lead">${icon("plus")}Add your first lead</button></div>`;
+  const demos = S.leads.filter(l => l.demo && OPEN_STAGES.includes(l.stage)).length;
+  const tools = `<div style="display:flex;gap:8px;align-items:center;margin:2px 0 10px;flex-wrap:wrap">
+    <label class="small muted" style="display:flex;align-items:center;gap:6px">Sort
+      <select id="leadSort" style="border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600">${LEAD_SORTS.map(([k, l]) => `<option value="${k}" ${UI.leadSort === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    <button class="chip ${UI.leadDemo ? "on" : ""}" data-act="lead-demo-filter">${icon("globe", 'style="width:14px;height:14px"')} Has a demo<i>${demos}</i></button>
+  </div>`;
+  const keep = l => !UI.leadDemo || l.demo;
   if (UI.leadStage === "open" && wide()) {
-    return chips + `<div class="board">${OPEN_STAGES.map(k => {
-      const s = stageOf(k), ls = S.leads.filter(l => l.stage === k).sort(byFollowUp);
+    return chips + tools + `<div class="board">${OPEN_STAGES.map(k => {
+      const s = stageOf(k), ls = sortLeads(S.leads.filter(l => l.stage === k && keep(l)));
       return `<div class="col"><h3><span class="dot" style="background:var(--${s.c})"></span>${s.label}<i>${ls.length}</i></h3>
         ${ls.map(l => `<button class="mini" data-act="lead" data-id="${l.id}"><b>${esc(l.business)}</b><span>${esc([l.area, l.siteStatus].filter(Boolean).join(" · "))}</span>
+          ${leadTags(l) ? `<span style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${leadTags(l)}</span>` : ""}
           ${l.followUp || num(l.value) ? `<span style="display:flex;justify-content:space-between;margin-top:6px">${l.followUp ? `<span class="pill ${l.followUp <= today() ? "p-accent" : ""}">${icon("bell", 'style="width:12px;height:12px"')}${niceDate(l.followUp)}</span>` : "<span></span>"}${num(l.value) ? `<b style="font-size:12.5px">${moneyShort(l.value)}</b>` : ""}</span>` : ""}</button>`).join("") || `<div class="small muted" style="padding:8px">Empty</div>`}
       </div>`;
     }).join("")}</div>`;
   }
-  const ls = S.leads.filter(l => UI.leadStage === "open" ? OPEN_STAGES.includes(l.stage) : l.stage === UI.leadStage).sort(byFollowUp);
-  return chips + `<div class="card list">${ls.length ? ls.map(leadRow).join("") : `<div class="empty">No leads here.</div>`}</div>`;
+  const ls = sortLeads(S.leads.filter(l => (UI.leadStage === "open" ? OPEN_STAGES.includes(l.stage) : l.stage === UI.leadStage) && keep(l)));
+  return chips + tools + `<div class="card list">${ls.length ? ls.map(leadRow).join("") : `<div class="empty">No leads here.</div>`}</div>`;
 }
 const byFollowUp = (a, b) => (a.followUp || "9999") < (b.followUp || "9999") ? -1 : (a.followUp || "9999") > (b.followUp || "9999") ? 1 : b.updatedAt - a.updatedAt;
+function sortLeads(ls) {
+  const by = {
+    priority: (a, b) => prioRank(a) - prioRank(b) || byFollowUp(a, b),
+    followup: byFollowUp,
+    value: (a, b) => num(b.value) - num(a.value) || prioRank(a) - prioRank(b),
+    newest: (a, b) => (b.createdAt || 0) - (a.createdAt || 0),
+    name: (a, b) => a.business.localeCompare(b.business),
+  }[UI.leadSort] || byFollowUp;
+  return [...ls].sort(by);
+}
+function leadTags(l) {
+  const p = prioOf(l.priority), d = demoOf(l.demo);
+  return (p ? `<span class="pill p-${p.c}">${p.k === "hot" ? "🔥 " : ""}${p.label}</span>` : "") + (l.demo ? `<span class="pill p-${d.c}">${icon("globe", 'style="width:12px;height:12px"')}${d.label}</span>` : "");
+}
 function leadRow(l) {
-  const s = stageOf(l.stage);
+  const s = stageOf(l.stage), tags = leadTags(l);
   return `<button class="row" data-act="lead" data-id="${l.id}"><span class="av p-${s.c || "x"}">${esc(initials(l.business))}</span>
     <span class="grow"><span class="t" style="display:block">${esc(l.business)}</span>
-    <span class="s" style="display:block">${esc([l.area, l.siteStatus].filter(Boolean).join(" · ") || l.contact || "")}${l.followUp && OPEN_STAGES.includes(l.stage) ? ` · <span style="color:${l.followUp <= today() ? "var(--accent)" : "inherit"}">follow up ${niceDate(l.followUp)}</span>` : ""}</span></span>
+    <span class="s" style="display:block">${esc([l.area, l.siteStatus].filter(Boolean).join(" · ") || l.contact || "")}${l.followUp && OPEN_STAGES.includes(l.stage) ? ` · <span style="color:${l.followUp <= today() ? "var(--accent)" : "inherit"}">follow up ${niceDate(l.followUp)}</span>` : ""}</span>
+    ${tags ? `<span style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px">${tags}</span>` : ""}</span>
     <span class="amt"><span class="pill p-${s.c}">${s.label}</span>${num(l.value) ? `<small>${moneyShort(l.value)}</small>` : ""}</span></button>`;
 }
 
