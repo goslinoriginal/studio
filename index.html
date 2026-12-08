@@ -166,7 +166,11 @@ nav.tabs button{position:relative}
 .check{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer}
 .check input{width:20px;height:20px;accent-color:var(--accent);flex:none}
 .check.done span{text-decoration:line-through;color:var(--muted)}
-.items .it{display:grid;grid-template-columns:1fr 64px 100px 32px;gap:6px;margin-bottom:6px;align-items:center}
+.items .it{display:grid;grid-template-columns:56px 1fr 112px auto;grid-template-areas:"d d d x" "q p f o";gap:6px;padding:8px 0 10px;border-bottom:1px dashed var(--line);align-items:center}
+.items .it .d{grid-area:d}.items .it .x{grid-area:x}.items .it .q{grid-area:q}.items .it .p{grid-area:p}.items .it .fq{grid-area:f}.items .it .opt{grid-area:o}
+.items select{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 6px;font-size:15px;width:100%;min-width:0}
+.items .opt{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.items .opt input{width:18px;height:18px;padding:0;accent-color:var(--accent)}
 .items input{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 10px;font-size:16px;width:100%;min-width:0}
 .items .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:20px}
 
@@ -255,6 +259,19 @@ nav.tabs button{position:relative}
 .paper .thanks b{color:var(--tx)}
 .paper .foot{background:var(--k);color:rgba(245,240,227,.75);padding:12px 28px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;font:500 10px/1.4 "Geist Mono",monospace;letter-spacing:.04em}
 .paper .foot b{color:var(--gold);font-weight:600}
+.paper td small{font-size:9.5px;color:var(--mu);margin-left:1px}
+.paper .ltags{display:flex;gap:5px;margin-top:5px}
+.paper .ltag{font:600 8.5px/1 "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--roy);background:#E8ECFC;padding:4px 6px;border-radius:99px}
+.paper .ltag.opt{color:var(--gold2);background:#F7EFDC}
+.paper tr.optrow td{color:var(--mu)}
+.paper tr.optrow td.d{font-weight:500}
+.paper .lines .free span:last-child{color:#1F7A55;font-weight:600}
+.paper .recur{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}
+.paper .rbox{border:1px solid var(--ln);border-left:3px solid var(--roy);border-radius:12px;padding:12px 14px}
+.paper .rbox.opt{border-left-color:var(--gold);border-style:dashed solid dashed solid}
+.paper .ramt{font:600 18px/1.2 "Geist Mono",monospace;color:var(--tx);margin-top:7px}
+.paper .ramt small{font:500 10.5px "Montserrat",sans-serif;color:var(--mu)}
+.paper .rsub{font-size:11px;color:var(--mu);margin-top:3px}
 .paper .brand .lockup{display:block;height:26px;width:auto;max-width:100%}
 .paper .brand .lockup+.tag{margin-top:9px}
 /* festive look (quotes in December, or switched on in Settings) */
@@ -302,6 +319,27 @@ nav.tabs button{position:relative}
   #print .paper.fest td{padding:7px 6px}
   #print .paper.fest .h4{margin:14px 0 7px}
   #print .paper.fest .notes{margin-top:12px}
+  #print .paper .recur{margin-top:10px;break-inside:avoid}
+  #print .paper .rbox{padding:9px 12px}
+  #print .paper.long{zoom:.93;min-height:318mm}
+  #print .paper.long .hero{padding-top:34px;padding-bottom:14px}
+  #print .paper.long .headline{font-size:21px;margin-top:8px}
+  #print .paper.long .season{margin-top:8px}
+  #print .paper.long .facts{margin-top:8px}
+  #print .paper.long .body{padding-top:12px}
+  #print .paper.long .parties{margin-bottom:10px}
+  #print .paper.long .party{padding:9px 12px}
+  #print .paper.long td{padding:5px 6px}
+  #print .paper.long .ltags{margin-top:3px}
+  #print .paper.long .sum{margin-top:6px}
+  #print .paper.long .total{padding:11px 16px}
+  #print .paper.long .total.gift{margin-top:8px}
+  #print .paper.long .notes{margin-top:10px;padding:9px 12px}
+  #print .paper.long .h4{margin:11px 0 6px}
+  #print .paper.long .promise{padding:8px 10px}
+  #print .paper.long .step{padding:7px 10px 4px 0}
+  #print .paper.long .sign{margin-top:16px}
+  #print .paper.long .thanks{margin:10px 0 8px}
   #print .paper.fest .sign{margin-top:20px}
   #print .paper.fest .thanks{margin:12px 0 8px}
   #print .paper .parties{margin-bottom:16px}
@@ -642,11 +680,21 @@ window.addEventListener("online", () => syncNow(true));
 setInterval(() => { if (document.visibilityState === "visible") syncNow(true); }, 60000);
 
 /* ---------- Derived numbers ---------- */
+// Each line is once-off (f: "once", the default) or monthly (f: "monthly"), and can be optional (opt: true).
+// Optional lines are shown but never added to what's due. On quotes the first month of monthly
+// lines is free by default (firstFree), so "due now" is the once-off lines only.
+const lineAmt = it => num(it.q || 1) * num(it.p);
+const isMonthly = it => it.f === "monthly";
 const docTotal = d => {
-  const sub = (d.items || []).reduce((a, it) => a + num(it.q || 1) * num(it.p), 0);
+  const items = d.items || [], add = (f, opt) => items.filter(it => isMonthly(it) === f && !!it.opt === opt).reduce((a, it) => a + lineAmt(it), 0);
+  const once = add(false, false), monthly = add(true, false), optOnce = add(false, true), optMonthly = add(true, true);
+  const firstFree = d.type === "quote" && d.firstFree !== false;
+  const rate = num(d.vat ?? 0) / 100;
+  const sub = once + (firstFree ? 0 : monthly);
   const disc = num(d.discount);
-  const vat = d.type === "invoice" || d.type === "quote" ? (sub - disc) * num(d.vat ?? 0) / 100 : 0;
-  return { sub, disc, vat, total: sub - disc + vat };
+  const vat = (sub - disc) * rate;
+  return { sub, disc, vat, total: sub - disc + vat, once, monthly, optOnce, optMonthly, firstFree, rate,
+    monthlyInc: monthly * (1 + rate), optMonthlyInc: optMonthly * (1 + rate), optOnceInc: optOnce * (1 + rate) };
 };
 // What the discount line is called on a quote or invoice.
 const discLabel = d => String(d.discountName || "").trim() || "Discount";
@@ -1539,7 +1587,10 @@ function editDoc(rec) {
   const isQ = rec.type === "quote";
   const leadOpt = rec.leadId && get("leads", rec.leadId);
   const items = (rec.items && rec.items.length ? rec.items : [{ d: "", q: 1, p: "" }]).map(x => ({ ...x }));
-  const itemRow = (it, i) => `<div class="it" data-i="${i}"><input placeholder="Description" value="${esc(it.d)}" data-k="d"><input inputmode="decimal" placeholder="Qty" value="${esc(it.q)}" data-k="q"><input inputmode="decimal" placeholder="Price" value="${esc(it.p)}" data-k="p"><button class="x" data-rm="${i}" aria-label="Remove line">×</button></div>`;
+  const itemRow = (it, i) => `<div class="it" data-i="${i}"><input class="d" placeholder="Description" value="${esc(it.d)}" data-k="d"><button type="button" class="x" data-rm="${i}" aria-label="Remove line">×</button>
+    <input class="q" inputmode="decimal" placeholder="Qty" value="${esc(it.q)}" data-k="q"><input class="p" inputmode="decimal" placeholder="Price" value="${esc(it.p)}" data-k="p">
+    <select class="fq" data-k="f" aria-label="How often"><option value="once"${isMonthly(it) ? "" : " selected"}>Once-off</option><option value="monthly"${isMonthly(it) ? " selected" : ""}>Monthly</option></select>
+    <label class="opt"><input type="checkbox" data-k="opt"${it.opt ? " checked" : ""}>Optional</label></div>`;
   openSheet({
     title: `${rec.id ? "Edit" : "New"} ${isQ ? "quote" : "invoice"}`,
     body: `<div class="form">
@@ -1549,29 +1600,37 @@ function editDoc(rec) {
       ${isQ ? fieldHTML({ k: "validUntil", label: "Valid until", type: "date", half: true }, rec.validUntil) : fieldHTML({ k: "dueDate", label: "Due date", type: "date", half: true }, rec.dueDate)}
       <div class="f"><label>Items</label><div class="items" id="items">${items.map(itemRow).join("")}</div>
         <button class="btn sm" id="addItem" type="button" style="align-self:flex-start">${icon("plus")}Add line</button>
-        <div class="small muted" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">Quick add: ${["Website design", "Domain (1 year)", "Hosting (1 year)", "Monthly upkeep", "Logo design", "Extra page"].map(q => `<button type="button" class="pill" data-quick="${q}" style="border:0;cursor:pointer">${q}</button>`).join("")}</div></div>
+        <div class="small muted" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">Quick add: ${["Website design", "Domain (1 year)", "Hosting (1 year)", "Monthly upkeep", "Logo design", "Extra page"].map(q => `<button type="button" class="pill" data-quick="${q}" style="border:0;cursor:pointer">${q}</button>`).join("")}</div>
+        <div class="small muted" style="margin-top:2px">Optional lines show on the ${isQ ? "quote" : "invoice"} but aren't added to the total.</div></div>
+      ${isQ ? `<div class="f"><label class="check"><input type="checkbox" name="firstFree"${rec.firstFree !== false ? " checked" : ""}><span>First month of monthly charges is free (not due now)</span></label></div>` : ""}
       ${fieldHTML({ k: "discountName", label: "Discount name", half: true, ph: "e.g. Deck the Domains" }, rec.discountName)}
       ${fieldHTML({ k: "discount", label: "Discount (R)", type: "money", half: true }, rec.discount)}
       ${fieldHTML({ k: "vat", label: "VAT %", type: "money", hint: "Leave 0 if you're not VAT registered" }, rec.vat ?? 0)}
       ${fieldHTML({ k: "notes", label: "Note on the " + (isQ ? "quote" : "invoice"), type: "textarea", ph: isQ ? "What's included, timeline, 50% deposit to start…" : "Optional" }, rec.notes)}
-      <div class="f"><div class="card pad" style="display:flex;justify-content:space-between;align-items:center"><span class="muted">Total</span><b id="docTotal" style="font-family:var(--display);font-size:22px"></b></div></div>
+      <div class="f"><div class="card pad" style="display:flex;justify-content:space-between;align-items:center"><span class="muted" id="docTotalLabel">Total</span><span style="text-align:right"><b id="docTotal" style="font-family:var(--display);font-size:22px;display:block"></b><span class="small muted" id="docMonthly"></span></span></div></div>
     </div>`,
     foot: `${rec.id ? `<button class="btn danger" data-del style="flex:0 0 auto">${icon("trash")}</button>` : ""}<button class="btn" data-close>Cancel</button><button class="btn primary" data-save>Save</button>`,
     onMount: ov => {
       const box = ov.querySelector("#items");
-      const read = () => $$(".it", box).map(r => ({ d: r.querySelector('[data-k="d"]').value, q: r.querySelector('[data-k="q"]').value, p: r.querySelector('[data-k="p"]').value }));
+      const read = () => $$(".it", box).map(r => ({ d: r.querySelector('[data-k="d"]').value, q: r.querySelector('[data-k="q"]').value, p: r.querySelector('[data-k="p"]').value, f: r.querySelector('[data-k="f"]').value, opt: r.querySelector('[data-k="opt"]').checked }));
+      const ffree = () => { const el = ov.querySelector('[name="firstFree"]'); return el ? el.checked : false; };
       const val = k => ov.querySelector(`[name="${k}"]`).value;
-      const recalc = () => { $("#docTotal", ov).textContent = money(docTotal({ type: rec.type, items: read(), discount: val("discount"), vat: val("vat") }).total); };
+      const recalc = () => {
+        const t = docTotal({ type: rec.type, items: read(), discount: val("discount"), vat: val("vat"), firstFree: ffree() });
+        $("#docTotalLabel", ov).textContent = t.monthly || t.optMonthly ? "Due now" : "Total";
+        $("#docTotal", ov).textContent = money(t.total);
+        $("#docMonthly", ov).textContent = [t.monthly ? `then ${money(t.monthlyInc)} / month` : "", t.optMonthly ? `optional ${money(t.optMonthlyInc)} / month` : "", t.optOnce ? `optional once-off ${money(t.optOnceInc)}` : ""].filter(Boolean).join(" · ");
+      };
       const redraw = list => { box.innerHTML = list.map(itemRow).join(""); recalc(); };
-      ov.addEventListener("input", recalc);
+      ov.addEventListener("input", recalc); ov.addEventListener("change", recalc);
       box.addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (b) { const l = read(); l.splice(+b.dataset.rm, 1); redraw(l.length ? l : [{ d: "", q: 1, p: "" }]); } });
       $("#addItem", ov).onclick = () => { redraw([...read(), { d: "", q: 1, p: "" }]); $$(".it", box).pop().querySelector("input").focus(); };
-      $$("[data-quick]", ov).forEach(b => b.onclick = () => { const l = read().filter(x => x.d || num(x.p)); redraw([...l, { d: b.dataset.quick, q: 1, p: "" }]); $$(".it", box).pop().querySelector('[data-k="p"]').focus(); });
+      $$("[data-quick]", ov).forEach(b => b.onclick = () => { const l = read().filter(x => x.d || num(x.p)); redraw([...l, { d: b.dataset.quick, q: 1, p: "", f: b.dataset.quick === "Monthly upkeep" ? "monthly" : "once" }]); $$(".it", box).pop().querySelector('[data-k="p"]').focus(); });
       recalc();
       ov.querySelector("[data-save]").onclick = () => {
         const out = { ...rec, number: val("number").trim() || nextDocNumber(rec.type), clientId: val("clientId"), date: val("date"), discount: val("discount") === "" ? "" : num(val("discount")), discountName: val("discountName").trim(), vat: num(val("vat")), notes: val("notes").trim(),
-          items: read().filter(x => x.d.trim() || num(x.p)).map(x => ({ d: x.d.trim(), q: num(x.q) || 1, p: num(x.p) })) };
-        if (isQ) out.validUntil = val("validUntil"); else out.dueDate = val("dueDate");
+          items: read().filter(x => x.d.trim() || num(x.p)).map(x => ({ d: x.d.trim(), q: num(x.q) || 1, p: num(x.p), ...(x.f === "monthly" ? { f: "monthly" } : {}), ...(x.opt ? { opt: true } : {}) })) };
+        if (isQ) { out.validUntil = val("validUntil"); out.firstFree = ffree(); } else out.dueDate = val("dueDate");
         if (!out.clientId && !out.leadId) { toast("Pick a client"); return; }
         if (!out.items.length) { toast("Add at least one line"); return; }
         if (S.docs.some(d => d.id !== rec.id && d.type === rec.type && d.number === out.number)) { toast(`${out.number} is already used`); return; }
@@ -1589,7 +1648,8 @@ function paperHTML(d) {
   const st = S.settings, c = get("clients", d.clientId) || {}, lead = d.leadId && get("leads", d.leadId);
   const who = c.business ? c : lead || {};
   const toLines = c.business ? [c.contact, c.address, c.email, c.phone] : lead ? [lead.contact, lead.area, lead.email, lead.phone] : [];
-  const { sub, disc, vat, total } = docTotal(d), paid = paidOn(d), isQ = d.type === "quote", due = Math.max(0, total - paid);
+  const T = docTotal(d), { sub, disc, vat, total } = T, paid = paidOn(d), isQ = d.type === "quote", due = Math.max(0, total - paid);
+  const recurring = T.monthly || T.optMonthly || T.optOnce, monthlyNow = !T.firstFree && T.monthly;
   const fest = isFestive(d), dName = String(d.discountName || "").trim();
   const words = String(st.bizName || "").trim().split(/\s+/), last = words.length > 1 ? words.pop() : "";
   const wordmark = `${esc(words.join(" "))}${last ? ` <span>${esc(last)}</span>` : ""}`;
@@ -1599,7 +1659,7 @@ function paperHTML(d) {
   const promises = (st.promises || []).filter(Boolean);
   const star = `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z"/></svg>`;
   const bow = `<svg class="bow" viewBox="0 0 44 26" aria-hidden="true"><path d="M22 13C16 2 5 0 5 7.5S16 14 22 13z" fill="#D4AF5F" stroke="#9C7A2E" stroke-width="1.2"/><path d="M22 13C28 2 39 0 39 7.5S28 14 22 13z" fill="#D4AF5F" stroke="#9C7A2E" stroke-width="1.2"/><path d="M20 13l-6 12 4.5-1.4L21 26zM24 13l6 12-4.5-1.4L23 26z" fill="#B8913C"/><circle cx="22" cy="13" r="3.6" fill="#E9CB85" stroke="#9C7A2E" stroke-width="1.2"/></svg>`;
-  return `<div class="paper${fest ? " fest" : ""}">
+  return `<div class="paper${fest ? " fest" : ""}${recurring ? " long" : ""}">
     <div class="hero">
       ${fest ? `<div class="lights" aria-hidden="true"></div><div class="sparkle" aria-hidden="true"></div>` : ""}
       <div class="ptop">
@@ -1620,17 +1680,21 @@ function paperHTML(d) {
         <div class="party"><span class="eyebrow">From</span><strong>${esc(st.bizName)}</strong>${esc([st.bizPhone, st.bizEmail, st.bizAddress].filter(Boolean).join("\n"))}</div>
       </div>
       <table><thead><tr><th class="i">#</th><th>${isQ ? "What you get" : "Description"}</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead>
-        <tbody>${(d.items || []).map((it, i) => `<tr><td class="i">${String(i + 1).padStart(2, "0")}</td><td class="d">${esc(it.d)}</td><td class="r">${esc(it.q)}</td><td class="r">${money(it.p)}</td><td class="r">${money(num(it.q || 1) * num(it.p))}</td></tr>`).join("")}</tbody></table>
+        <tbody>${(d.items || []).map((it, i) => { const mo = isMonthly(it) ? "<small>/mo</small>" : ""; return `<tr${it.opt ? ' class="optrow"' : ""}><td class="i">${String(i + 1).padStart(2, "0")}</td><td class="d">${esc(it.d)}${mo || it.opt ? `<span class="ltags">${mo ? `<span class="ltag">Monthly</span>` : ""}${it.opt ? `<span class="ltag opt">Optional</span>` : ""}</span>` : ""}</td><td class="r">${esc(it.q)}</td><td class="r">${money(it.p)}${mo}</td><td class="r">${money(lineAmt(it))}${mo}</td></tr>`; }).join("")}</tbody></table>
       <div class="sum">
         ${fest && disc ? `<div class="gifttag"><i class="hole"></i><span class="eyebrow">Festive offer</span><b>${esc(dName || "Festive discount")}</b><span class="save">You save ${money(disc)}</span></div>` : ""}
-        ${disc || vat || (!isQ && paid) ? `<div class="lines">
-          ${disc || vat ? `<div><span>Subtotal</span><span>${money(sub)}</span></div>` : ""}
-          ${disc ? `<div class="disc"><span>${esc(discLabel(d))}</span><span>−${money(disc)}</span></div>` : ""}
+        ${disc || vat || recurring || (!isQ && paid) ? `<div class="lines">
+          ${recurring ? `<div><span>Once-off</span><span>${money(T.once)}</span></div>${monthlyNow ? `<div><span>${isQ ? "First month" : "Monthly"}</span><span>${money(T.monthly)}</span></div>` : ""}${isQ && T.firstFree && T.monthly ? `<div class="free"><span>First month of monthly</span><span>Free</span></div>` : ""}` : disc || vat ? `<div><span>Subtotal</span><span>${money(sub)}</span></div>` : ""}
+          ${disc ? `<div class="disc"><span>${esc(dName || (fest ? "Festive discount" : "Discount"))}</span><span>−${money(disc)}</span></div>` : ""}
           ${vat ? `<div><span>VAT (${num(d.vat)}%)</span><span>${money(vat)}</span></div>` : ""}
           ${!isQ && paid ? `<div><span>Total</span><span>${money(total)}</span></div><div><span>Paid</span><span>−${money(paid)}</span></div>` : ""}
         </div>` : ""}
-        <div class="total${!isQ && due <= 0.005 && total > 0 ? " paid" : ""}${fest ? " gift" : ""}">${fest ? bow : ""}<div class="eyebrow">${isQ ? "Total" : paid ? "Balance due" : "Amount due"}</div><div class="amt">${money(isQ ? total : due)}</div>${isQ ? `<span class="chip">Fixed price</span>` : due <= 0.005 && total > 0 ? `<span class="chip">Paid ✓</span>` : ""}</div>
+        <div class="total${!isQ && due <= 0.005 && total > 0 ? " paid" : ""}${fest ? " gift" : ""}">${fest ? bow : ""}<div class="eyebrow">${isQ ? (recurring ? "Due now" : "Total") : paid ? "Balance due" : "Amount due"}</div><div class="amt">${money(isQ ? total : due)}</div>${isQ ? `<span class="chip">Fixed price</span>` : due <= 0.005 && total > 0 ? `<span class="chip">Paid ✓</span>` : ""}</div>
       </div>
+      ${recurring ? `<div class="recur">
+        ${T.monthly ? `<div class="rbox"><span class="eyebrow">Monthly</span><div class="ramt">${money(T.monthlyInc)}<small> / month</small></div><div class="rsub">${isQ && T.firstFree ? "Starts after your free first month" : "Billed every month"}</div></div>` : ""}
+        ${T.optMonthly || T.optOnce ? `<div class="rbox opt"><span class="eyebrow">Optional extras</span><div class="ramt">${T.optMonthly ? `${money(T.optMonthlyInc)}<small> / month</small>` : money(T.optOnceInc)}</div><div class="rsub">${T.optMonthly && T.optOnce ? `Plus ${money(T.optOnceInc)} once-off. ` : ""}Only if you choose ${T.optMonthly + T.optOnce > 0 && (d.items || []).filter(it => it.opt).length > 1 ? "them" : "it"}${isQ && T.firstFree && T.optMonthly ? ", from month 2" : ""}</div></div>` : ""}
+      </div>` : ""}
       ${d.notes ? `<div class="notes"><span class="eyebrow">${isQ ? "About this quote" : "Note"}</span>${esc(d.notes)}</div>` : ""}
       ${isQ && promises.length ? `<div class="h4">Our promise to you</div><div class="promises">${promises.map(p => `<div class="promise"><i>✓</i><span>${esc(p)}</span></div>`).join("")}</div>` : ""}
       ${isQ ? `<div class="h4">What happens next</div><div class="steps">
@@ -1689,11 +1753,14 @@ function shrinkImage(file, max) {
 function docMessage(d) {
   const c = get("clients", d.clientId) || {}, isQ = d.type === "quote", { total } = docTotal(d);
   const name = (c.contact || "").split(" ")[0];
-  let m = `Hi${name ? " " + name : ""}, here's ${isQ ? "our quote" : "your invoice"} ${d.number} for ${money(total)}.`;
+  const rec0 = docTotal(d); let m = `Hi${name ? " " + name : ""}, here's ${isQ ? "our quote" : "your invoice"} ${d.number} for ${money(total)}${isQ && (rec0.monthly || rec0.optMonthly) ? " due now" : ""}.`;
   if (!isQ) { const b = balance(d); if (b < total) m += ` Balance due: ${money(b)}.`; if (d.dueDate) m += ` Due ${niceDate(d.dueDate, true)}.`; if (S.settings.bank) m += `\n\nBanking details:\n${S.settings.bank}\nRef: ${d.number}`; }
   else {
     const disc = docTotal(d).disc, nm = String(d.discountName || "").trim();
     if (disc) m += ` That includes ${nm ? `our ${nm} discount` : "a discount"} of ${money(disc)}.`;
+    const T = docTotal(d);
+    if (T.monthly) m += ` After that it's ${money(T.monthlyInc)} a month${T.firstFree ? ", starting after your free first month" : ""}.`;
+    if (T.optMonthly) m += ` Optional extras: ${money(T.optMonthlyInc)} a month, only if you want them.`;
     if (d.validUntil) m += ` It's valid until ${niceDate(d.validUntil, true)}.`;
   }
   return m + `\n\nThanks!\n${ME()} – ${S.settings.bizName}`;
@@ -1974,14 +2041,14 @@ const ACT = {
   "quote-to-inv": id => {
     const q = get("docs", id);
     if (!q.clientId) { toast("Make the lead a client first"); return; }
-    const inv = newDoc("invoice", { clientId: q.clientId, jobId: q.jobId, items: q.items.map(x => ({ ...x })), discount: q.discount, discountName: q.discountName || "", vat: q.vat, fromQuote: q.id });
+    const inv = newDoc("invoice", { clientId: q.clientId, jobId: q.jobId, items: q.items.filter(x => !x.opt && !(isMonthly(x) && q.firstFree !== false)).map(x => ({ ...x })), discount: q.discount, discountName: q.discountName || "", vat: q.vat, fromQuote: q.id });
     upsert("docs", { ...q, status: "invoiced" });
     upsert("docs", inv); closeSheet(); docDetail(inv.id); toast(`Invoice ${inv.number} created`);
   },
   "doc-print": id => printDoc(get("docs", id)),
   "doc-wa": id => { const d = get("docs", id), c = get("clients", d.clientId) || (d.leadId && get("leads", d.leadId)) || {}; window.open(c.phone ? waLink(c.phone, docMessage(d)) : "https://wa.me/?text=" + encodeURIComponent(docMessage(d)), "_blank"); if (d.status === "draft") upsert("docs", { ...d, status: "sent", sentOn: today() }); },
   "doc-mail": id => { const d = get("docs", id), c = get("clients", d.clientId) || {}; location.href = `mailto:${encodeURIComponent(c.email || "")}?subject=${encodeURIComponent(`${d.type === "quote" ? "Quote" : "Invoice"} ${d.number} from ${S.settings.bizName}`)}&body=${encodeURIComponent(docMessage(d) + "\n\n(PDF attached)")}`; },
-  "doc-dup": id => { const d = JSON.parse(JSON.stringify(get("docs", id))); for (const k of ["id", "createdAt", "updatedAt", "by", "sentOn", "fromQuote"]) delete d[k]; closeSheet(); editDoc({ ...newDoc(d.type), clientId: d.clientId, jobId: d.jobId, items: d.items, discount: d.discount, discountName: d.discountName || "", vat: d.vat, notes: d.notes }); },
+  "doc-dup": id => { const d = JSON.parse(JSON.stringify(get("docs", id))); for (const k of ["id", "createdAt", "updatedAt", "by", "sentOn", "fromQuote"]) delete d[k]; closeSheet(); editDoc({ ...newDoc(d.type), clientId: d.clientId, jobId: d.jobId, items: d.items, discount: d.discount, discountName: d.discountName || "", vat: d.vat, notes: d.notes, ...(d.type === "quote" ? { firstFree: d.firstFree } : {}) }); },
   "toggle-task": (id, el) => { const t = get("tasks", id); upsert("tasks", { ...t, done: el.checked, doneAt: el.checked ? Date.now() : null, snoozeUntil: el.checked ? null : t.snoozeUntil }); if (el.checked) toast("Done ✓"); const top = SHEETS[SHEETS.length - 1]; if (top && top.dataset.key) { const [k, kid] = top.dataset.key.split(":"); refreshTop(() => ({ lead: leadDetail, client: clientDetail })[k]?.(kid)); } },
   "pick-me": id => { CFG.me = id; saveCfg(); if (SHEETS.length) refreshTop(settingsSheet); render(); checkPush(); syncNow(true); },
   "push-on": () => turnOnPush(), "push-off": () => turnOffPush(), "push-test": () => sendTestPush(),

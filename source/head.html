@@ -166,7 +166,11 @@ nav.tabs button{position:relative}
 .check{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer}
 .check input{width:20px;height:20px;accent-color:var(--accent);flex:none}
 .check.done span{text-decoration:line-through;color:var(--muted)}
-.items .it{display:grid;grid-template-columns:1fr 64px 100px 32px;gap:6px;margin-bottom:6px;align-items:center}
+.items .it{display:grid;grid-template-columns:56px 1fr 112px auto;grid-template-areas:"d d d x" "q p f o";gap:6px;padding:8px 0 10px;border-bottom:1px dashed var(--line);align-items:center}
+.items .it .d{grid-area:d}.items .it .x{grid-area:x}.items .it .q{grid-area:q}.items .it .p{grid-area:p}.items .it .fq{grid-area:f}.items .it .opt{grid-area:o}
+.items select{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 6px;font-size:15px;width:100%;min-width:0}
+.items .opt{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.items .opt input{width:18px;height:18px;padding:0;accent-color:var(--accent)}
 .items input{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 10px;font-size:16px;width:100%;min-width:0}
 .items .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:20px}
 
@@ -255,6 +259,19 @@ nav.tabs button{position:relative}
 .paper .thanks b{color:var(--tx)}
 .paper .foot{background:var(--k);color:rgba(245,240,227,.75);padding:12px 28px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;font:500 10px/1.4 "Geist Mono",monospace;letter-spacing:.04em}
 .paper .foot b{color:var(--gold);font-weight:600}
+.paper td small{font-size:9.5px;color:var(--mu);margin-left:1px}
+.paper .ltags{display:flex;gap:5px;margin-top:5px}
+.paper .ltag{font:600 8.5px/1 "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--roy);background:#E8ECFC;padding:4px 6px;border-radius:99px}
+.paper .ltag.opt{color:var(--gold2);background:#F7EFDC}
+.paper tr.optrow td{color:var(--mu)}
+.paper tr.optrow td.d{font-weight:500}
+.paper .lines .free span:last-child{color:#1F7A55;font-weight:600}
+.paper .recur{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}
+.paper .rbox{border:1px solid var(--ln);border-left:3px solid var(--roy);border-radius:12px;padding:12px 14px}
+.paper .rbox.opt{border-left-color:var(--gold);border-style:dashed solid dashed solid}
+.paper .ramt{font:600 18px/1.2 "Geist Mono",monospace;color:var(--tx);margin-top:7px}
+.paper .ramt small{font:500 10.5px "Montserrat",sans-serif;color:var(--mu)}
+.paper .rsub{font-size:11px;color:var(--mu);margin-top:3px}
 .paper .brand .lockup{display:block;height:26px;width:auto;max-width:100%}
 .paper .brand .lockup+.tag{margin-top:9px}
 /* festive look (quotes in December, or switched on in Settings) */
@@ -302,6 +319,27 @@ nav.tabs button{position:relative}
   #print .paper.fest td{padding:7px 6px}
   #print .paper.fest .h4{margin:14px 0 7px}
   #print .paper.fest .notes{margin-top:12px}
+  #print .paper .recur{margin-top:10px;break-inside:avoid}
+  #print .paper .rbox{padding:9px 12px}
+  #print .paper.long{zoom:.93;min-height:318mm}
+  #print .paper.long .hero{padding-top:34px;padding-bottom:14px}
+  #print .paper.long .headline{font-size:21px;margin-top:8px}
+  #print .paper.long .season{margin-top:8px}
+  #print .paper.long .facts{margin-top:8px}
+  #print .paper.long .body{padding-top:12px}
+  #print .paper.long .parties{margin-bottom:10px}
+  #print .paper.long .party{padding:9px 12px}
+  #print .paper.long td{padding:5px 6px}
+  #print .paper.long .ltags{margin-top:3px}
+  #print .paper.long .sum{margin-top:6px}
+  #print .paper.long .total{padding:11px 16px}
+  #print .paper.long .total.gift{margin-top:8px}
+  #print .paper.long .notes{margin-top:10px;padding:9px 12px}
+  #print .paper.long .h4{margin:11px 0 6px}
+  #print .paper.long .promise{padding:8px 10px}
+  #print .paper.long .step{padding:7px 10px 4px 0}
+  #print .paper.long .sign{margin-top:16px}
+  #print .paper.long .thanks{margin:10px 0 8px}
   #print .paper.fest .sign{margin-top:20px}
   #print .paper.fest .thanks{margin:12px 0 8px}
   #print .paper .parties{margin-bottom:16px}

@@ -313,11 +313,21 @@ window.addEventListener("online", () => syncNow(true));
 setInterval(() => { if (document.visibilityState === "visible") syncNow(true); }, 60000);
 
 /* ---------- Derived numbers ---------- */
+// Each line is once-off (f: "once", the default) or monthly (f: "monthly"), and can be optional (opt: true).
+// Optional lines are shown but never added to what's due. On quotes the first month of monthly
+// lines is free by default (firstFree), so "due now" is the once-off lines only.
+const lineAmt = it => num(it.q || 1) * num(it.p);
+const isMonthly = it => it.f === "monthly";
 const docTotal = d => {
-  const sub = (d.items || []).reduce((a, it) => a + num(it.q || 1) * num(it.p), 0);
+  const items = d.items || [], add = (f, opt) => items.filter(it => isMonthly(it) === f && !!it.opt === opt).reduce((a, it) => a + lineAmt(it), 0);
+  const once = add(false, false), monthly = add(true, false), optOnce = add(false, true), optMonthly = add(true, true);
+  const firstFree = d.type === "quote" && d.firstFree !== false;
+  const rate = num(d.vat ?? 0) / 100;
+  const sub = once + (firstFree ? 0 : monthly);
   const disc = num(d.discount);
-  const vat = d.type === "invoice" || d.type === "quote" ? (sub - disc) * num(d.vat ?? 0) / 100 : 0;
-  return { sub, disc, vat, total: sub - disc + vat };
+  const vat = (sub - disc) * rate;
+  return { sub, disc, vat, total: sub - disc + vat, once, monthly, optOnce, optMonthly, firstFree, rate,
+    monthlyInc: monthly * (1 + rate), optMonthlyInc: optMonthly * (1 + rate), optOnceInc: optOnce * (1 + rate) };
 };
 // What the discount line is called on a quote or invoice.
 const discLabel = d => String(d.discountName || "").trim() || "Discount";
