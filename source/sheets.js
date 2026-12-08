@@ -408,7 +408,7 @@ function paperHTML(d) {
     <div class="hero">
       ${fest ? `<div class="lights" aria-hidden="true"></div><div class="sparkle" aria-hidden="true"></div>` : ""}
       <div class="ptop">
-        <div class="brand">${st.logo ? `<img src="${esc(st.logo)}" alt="">` : DS_MARK}<div><div class="word">${wordmark}</div>${st.bizTagline ? `<div class="tag">${esc(st.bizTagline)}</div>` : ""}</div></div>
+        <div class="brand">${st.logo ? `<img src="${esc(st.logo)}" alt=""><div><div class="word">${wordmark}</div>${st.bizTagline ? `<div class="tag">${esc(st.bizTagline)}</div>` : ""}</div>` : `<div><img class="lockup" src="${DS_LOGO}" alt="${esc(st.bizName || "Domain Studios")}">${st.bizTagline ? `<div class="tag">${esc(st.bizTagline)}</div>` : ""}</div>`}</div>
         <div class="docno"><div class="kind">${isQ ? "Quote" : "Invoice"}</div><div class="no">${esc(d.number)}</div></div>
       </div>
       ${fest ? `<div class="season">${star}Season's greetings${star}</div>` : ""}
@@ -673,8 +673,8 @@ function settingsSheet() {
         ${fieldHTML({ k: "checklist", label: "Steps for every new job (one per line)", type: "textarea" }, st.checklist.join("\n"))}
       </form>
       <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
-        <div style="width:64px;height:48px;border-radius:10px;background:#090B1F;display:grid;place-items:center;flex:none">${st.logo ? `<img src="${esc(st.logo)}" alt="" style="max-width:52px;max-height:36px">` : DS_MARK.replace('class="mark"', 'class="mark" style="width:32px;height:32px"')}</div>
-        <div class="small" style="flex:1"><b>Logo on quotes & invoices</b><br><span class="muted">${st.logo ? "A PNG with a see-through background looks best on the dark header." : "Using the Domain Studios D mark. Add your logo file (PNG with a see-through background) to use that instead."}</span></div>
+        <div style="width:64px;height:48px;border-radius:10px;background:#090B1F;display:grid;place-items:center;flex:none">${st.logo ? `<img src="${esc(st.logo)}" alt="" style="max-width:52px;max-height:36px">` : `<img src="${DS_LOGO}" alt="" style="max-width:56px">`}</div>
+        <div class="small" style="flex:1"><b>Logo on quotes & invoices</b><br><span class="muted">${st.logo ? "A PNG with a see-through background looks best on the dark header." : "Using the Domain Studios logo. Add another logo file here only if you want to replace it."}</span></div>
         <label class="btn sm">${st.logo ? "Change" : "Add"}<input type="file" accept="image/*" id="logoFile" hidden></label>${st.logo ? `<button class="btn sm ghost" data-act="logo-remove">Remove</button>` : ""}
       </div>
       <button class="btn primary" style="width:100%;margin-top:12px" data-act="save-settings">Save details</button></div>
