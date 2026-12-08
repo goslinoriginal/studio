@@ -203,7 +203,7 @@ nav.tabs button{position:relative}
 .paper .word{font:800 17px/1 "Montserrat",sans-serif;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
 .paper .word span{color:var(--gold)}
 .paper .tag{font-size:10.5px;color:rgba(245,240,227,.65);margin-top:5px;letter-spacing:.02em}
-.paper .docno{text-align:right}
+.paper .docno{text-align:right;flex:none;white-space:nowrap}
 .paper .docno .kind{font:600 10px/1 "Geist Mono",monospace;letter-spacing:.2em;color:var(--lime);text-transform:uppercase}
 .paper .docno .no{font:500 15px/1.2 "Geist Mono",monospace;margin-top:7px;color:var(--cream)}
 .paper .headline{margin-top:26px;font:700 clamp(20px,5.2vw,27px)/1.15 "Montserrat",sans-serif;letter-spacing:-.01em;max-width:30ch}
@@ -255,6 +255,29 @@ nav.tabs button{position:relative}
 .paper .thanks b{color:var(--tx)}
 .paper .foot{background:var(--k);color:rgba(245,240,227,.75);padding:12px 28px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;font:500 10px/1.4 "Geist Mono",monospace;letter-spacing:.04em}
 .paper .foot b{color:var(--gold);font-weight:600}
+.paper .brand .mark{width:40px;height:40px;flex:none}
+/* festive look (quotes in December, or switched on in Settings) */
+.paper.fest .hero{padding-top:46px}
+.paper .hero .lights{position:absolute;left:0;right:0;top:0;height:28px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='28' viewBox='0 0 192 28'%3E%3Cpath d='M0 3Q24 15 48 3Q72 15 96 3Q120 15 144 3Q168 15 192 3' fill='none' stroke='%23F5F0E3' stroke-opacity='.35'/%3E%3Ccircle cx='24' cy='16' r='8' fill='%23D4AF5F' fill-opacity='.22'/%3E%3Crect x='22.5' y='8' width='3' height='3.5' rx='.6' fill='%238A8FA8'/%3E%3Cellipse cx='24' cy='16' rx='3' ry='4.3' fill='%23D4AF5F'/%3E%3Ccircle cx='72' cy='16' r='8' fill='%23C8F55A' fill-opacity='.2'/%3E%3Crect x='70.5' y='8' width='3' height='3.5' rx='.6' fill='%238A8FA8'/%3E%3Cellipse cx='72' cy='16' rx='3' ry='4.3' fill='%23C8F55A'/%3E%3Ccircle cx='120' cy='16' r='8' fill='%23F5F0E3' fill-opacity='.18'/%3E%3Crect x='118.5' y='8' width='3' height='3.5' rx='.6' fill='%238A8FA8'/%3E%3Cellipse cx='120' cy='16' rx='3' ry='4.3' fill='%23F5F0E3'/%3E%3Ccircle cx='168' cy='16' r='8' fill='%237B93FF' fill-opacity='.25'/%3E%3Crect x='166.5' y='8' width='3' height='3.5' rx='.6' fill='%238A8FA8'/%3E%3Cellipse cx='168' cy='16' rx='3' ry='4.3' fill='%237B93FF'/%3E%3C/svg%3E") repeat-x 0 0/192px 28px}
+.paper .hero .sparkle{position:absolute;right:0;bottom:10px;width:240px;height:150px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='150' viewBox='0 0 240 150'%3E%3Cg%3E%3Cpath transform='translate(204 34) scale(10)' fill='%23D4AF5F' fill-opacity='.95' d='M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2z'/%3E%3Cpath transform='translate(228 76) scale(4)' fill='%23F5F0E3' fill-opacity='.7' d='M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2z'/%3E%3Cpath transform='translate(172 66) scale(5.5)' fill='%23C8F55A' fill-opacity='.85' d='M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2z'/%3E%3Cpath transform='translate(216 122) scale(6.5)' fill='%23D4AF5F' fill-opacity='.6' d='M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2z'/%3E%3Cpath transform='translate(146 26) scale(3.2)' fill='%23F5F0E3' fill-opacity='.55' d='M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2z'/%3E%3Cpath transform='translate(120 108) scale(3.5)' fill='%23D4AF5F' fill-opacity='.5' d='M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2z'/%3E%3Cpath transform='translate(184 104) scale(3)' fill='%23F5F0E3' fill-opacity='.5' d='M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2z'/%3E%3C/g%3E%3Ccircle cx='158' cy='92' r='1.3' fill='%23F5F0E3' fill-opacity='.5'/%3E%3Ccircle cx='232' cy='40' r='1.2' fill='%23D4AF5F' fill-opacity='.6'/%3E%3Ccircle cx='136' cy='64' r='1' fill='%23F5F0E3' fill-opacity='.4'/%3E%3Ccircle cx='196' cy='140' r='1.2' fill='%23C8F55A' fill-opacity='.5'/%3E%3C/svg%3E") no-repeat right bottom/240px 150px}
+.paper .season{margin-top:20px;display:inline-flex;align-items:center;gap:8px;font:600 9.5px/1 "Geist Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(212,175,95,.45);background:rgba(212,175,95,.08);border-radius:99px;padding:6px 11px}
+.paper .season svg{width:9px;height:9px;fill:var(--gold)}
+.paper.fest .headline{margin-top:12px}
+.paper.fest .hero::after{height:6px;background:repeating-linear-gradient(-45deg,var(--gold) 0 6px,var(--cream) 6px 12px)}
+.paper.fest .foot{background:repeating-linear-gradient(-45deg,var(--gold) 0 6px,var(--cream) 6px 12px) top/100% 5px no-repeat,var(--k);padding-top:17px}
+.paper.fest .h4::before{width:11px;height:11px;background:var(--gold);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.paper.fest .lines .disc span{color:var(--gold2);font-weight:600}
+.paper .gifttag{position:relative;flex:0 0 196px;align-self:center;margin:6px auto 6px 4px;background:var(--cream);padding:12px 14px 13px 36px;clip-path:polygon(20px 0,100% 0,100% 100%,20px 100%,0 50%);transform:rotate(-3deg);display:flex;flex-direction:column;gap:5px}
+.paper .gifttag::after{content:"";position:absolute;inset:5px 6px 5px 26px;border:1px dashed var(--gold2);border-radius:6px;opacity:.7;pointer-events:none}
+.paper .gifttag .hole{position:absolute;left:13px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--gold)}
+.paper .gifttag .eyebrow{color:var(--gold2)}
+.paper .gifttag b{font:800 15px/1.15 "Montserrat",sans-serif;color:var(--k)}
+.paper .gifttag .save{align-self:flex-start;font:600 9.5px/1 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);background:var(--k);padding:5px 8px;border-radius:99px}
+.paper .total.gift{overflow:visible;padding-right:56px;margin-top:12px}
+.paper .total.gift::before{border-radius:inherit}
+.paper .total.gift::after{content:"";position:absolute;top:0;bottom:0;right:22px;width:11px;background:linear-gradient(90deg,#B8913C,#E9CB85 50%,#B8913C)}
+.paper .total.gift>*{z-index:1}
+.paper .total .bow{position:absolute;right:5px;top:-15px;width:44px;height:26px;z-index:2}
 @media (max-width:520px){
   .paper .hero{padding:20px 18px}.paper .body{padding:18px 18px 4px}.paper .foot{padding:12px 18px}
   .paper .parties{grid-template-columns:1fr}.paper td.i{display:none}.paper th.i{display:none}
@@ -268,6 +291,18 @@ nav.tabs button{position:relative}
   #print .paper .body{flex:1;padding-top:18px}
   #print .paper .hero{padding:22px 28px 20px}
   #print .paper .headline{margin-top:18px;font-size:24px}
+  #print .paper.fest .hero{padding-top:44px}
+  #print .paper.fest .headline{margin-top:10px}
+  #print .paper.fest .season{margin-top:14px}
+  #print .paper.fest .facts{margin-top:12px}
+  #print .paper.fest .sum{margin-top:8px}
+  #print .paper.fest .gifttag{margin:2px auto 2px 4px;padding-top:10px;padding-bottom:10px}
+  #print .paper.fest .total.gift{margin-top:10px}
+  #print .paper.fest td{padding:7px 6px}
+  #print .paper.fest .h4{margin:14px 0 7px}
+  #print .paper.fest .notes{margin-top:12px}
+  #print .paper.fest .sign{margin-top:20px}
+  #print .paper.fest .thanks{margin:14px 0 10px}
   #print .paper .parties{margin-bottom:16px}
   #print .paper td{padding:8px 6px}
   #print .paper .h4{margin:18px 0 8px}

@@ -203,7 +203,7 @@ nav.tabs button{position:relative}
 .paper .word{font:800 17px/1 "Montserrat",sans-serif;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
 .paper .word span{color:var(--gold)}
 .paper .tag{font-size:10.5px;color:rgba(245,240,227,.65);margin-top:5px;letter-spacing:.02em}
-.paper .docno{text-align:right}
+.paper .docno{text-align:right;flex:none;white-space:nowrap}
 .paper .docno .kind{font:600 10px/1 "Geist Mono",monospace;letter-spacing:.2em;color:var(--lime);text-transform:uppercase}
 .paper .docno .no{font:500 15px/1.2 "Geist Mono",monospace;margin-top:7px;color:var(--cream)}
 .paper .headline{margin-top:26px;font:700 clamp(20px,5.2vw,27px)/1.15 "Montserrat",sans-serif;letter-spacing:-.01em;max-width:30ch}
@@ -255,6 +255,29 @@ nav.tabs button{position:relative}
 .paper .thanks b{color:var(--tx)}
 .paper .foot{background:var(--k);color:rgba(245,240,227,.75);padding:12px 28px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;font:500 10px/1.4 "Geist Mono",monospace;letter-spacing:.04em}
 .paper .foot b{color:var(--gold);font-weight:600}
+.paper .brand .mark{width:40px;height:40px;flex:none}
+/* festive look (quotes in December, or switched on in Settings) */
+.paper.fest .hero{padding-top:46px}
+.paper .hero .lights{position:absolute;left:0;right:0;top:0;height:28px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='28' viewBox='0 0 192 28'%3E%3Cpath d='M0 3Q24 15 48 3Q72 15 96 3Q120 15 144 3Q168 15 192 3' fill='none' stroke='%23F5F0E3' stroke-opacity='.35'/%3E%3Ccircle cx='24' cy='16' r='8' fill='%23D4AF5F' fill-opacity='.22'/%3E%3Crect x='22.5' y='8' width='3' height='3.5' rx='.6' fill='%238A8FA8'/%3E%3Cellipse cx='24' cy='16' rx='3' ry='4.3' fill='%23D4AF5F'/%3E%3Ccircle cx='72' cy='16' r='8' fill='%23C8F55A' fill-opacity='.2'/%3E%3Crect x='70.5' y='8' width='3' height='3.5' rx='.6' fill='%238A8FA8'/%3E%3Cellipse cx='72' cy='16' rx='3' ry='4.3' fill='%23C8F55A'/%3E%3Ccircle cx='120' cy='16' r='8' fill='%23F5F0E3' fill-opacity='.18'/%3E%3Crect x='118.5' y='8' width='3' height='3.5' rx='.6' fill='%238A8FA8'/%3E%3Cellipse cx='120' cy='16' rx='3' ry='4.3' fill='%23F5F0E3'/%3E%3Ccircle cx='168' cy='16' r='8' fill='%237B93FF' fill-opacity='.25'/%3E%3Crect x='166.5' y='8' width='3' height='3.5' rx='.6' fill='%238A8FA8'/%3E%3Cellipse cx='168' cy='16' rx='3' ry='4.3' fill='%237B93FF'/%3E%3C/svg%3E") repeat-x 0 0/192px 28px}
+.paper .hero .sparkle{position:absolute;right:0;bottom:10px;width:240px;height:150px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='150' viewBox='0 0 240 150'%3E%3Cg%3E%3Cpath transform='translate(204 34) scale(10)' fill='%23D4AF5F' fill-opacity='.95' d='M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2z'/%3E%3Cpath transform='translate(228 76) scale(4)' fill='%23F5F0E3' fill-opacity='.7' d='M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2z'/%3E%3Cpath transform='translate(172 66) scale(5.5)' fill='%23C8F55A' fill-opacity='.85' d='M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2z'/%3E%3Cpath transform='translate(216 122) scale(6.5)' fill='%23D4AF5F' fill-opacity='.6' d='M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2z'/%3E%3Cpath transform='translate(146 26) scale(3.2)' fill='%23F5F0E3' fill-opacity='.55' d='M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2z'/%3E%3Cpath transform='translate(120 108) scale(3.5)' fill='%23D4AF5F' fill-opacity='.5' d='M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2z'/%3E%3Cpath transform='translate(184 104) scale(3)' fill='%23F5F0E3' fill-opacity='.5' d='M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2z'/%3E%3C/g%3E%3Ccircle cx='158' cy='92' r='1.3' fill='%23F5F0E3' fill-opacity='.5'/%3E%3Ccircle cx='232' cy='40' r='1.2' fill='%23D4AF5F' fill-opacity='.6'/%3E%3Ccircle cx='136' cy='64' r='1' fill='%23F5F0E3' fill-opacity='.4'/%3E%3Ccircle cx='196' cy='140' r='1.2' fill='%23C8F55A' fill-opacity='.5'/%3E%3C/svg%3E") no-repeat right bottom/240px 150px}
+.paper .season{margin-top:20px;display:inline-flex;align-items:center;gap:8px;font:600 9.5px/1 "Geist Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(212,175,95,.45);background:rgba(212,175,95,.08);border-radius:99px;padding:6px 11px}
+.paper .season svg{width:9px;height:9px;fill:var(--gold)}
+.paper.fest .headline{margin-top:12px}
+.paper.fest .hero::after{height:6px;background:repeating-linear-gradient(-45deg,var(--gold) 0 6px,var(--cream) 6px 12px)}
+.paper.fest .foot{background:repeating-linear-gradient(-45deg,var(--gold) 0 6px,var(--cream) 6px 12px) top/100% 5px no-repeat,var(--k);padding-top:17px}
+.paper.fest .h4::before{width:11px;height:11px;background:var(--gold);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.paper.fest .lines .disc span{color:var(--gold2);font-weight:600}
+.paper .gifttag{position:relative;flex:0 0 196px;align-self:center;margin:6px auto 6px 4px;background:var(--cream);padding:12px 14px 13px 36px;clip-path:polygon(20px 0,100% 0,100% 100%,20px 100%,0 50%);transform:rotate(-3deg);display:flex;flex-direction:column;gap:5px}
+.paper .gifttag::after{content:"";position:absolute;inset:5px 6px 5px 26px;border:1px dashed var(--gold2);border-radius:6px;opacity:.7;pointer-events:none}
+.paper .gifttag .hole{position:absolute;left:13px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--gold)}
+.paper .gifttag .eyebrow{color:var(--gold2)}
+.paper .gifttag b{font:800 15px/1.15 "Montserrat",sans-serif;color:var(--k)}
+.paper .gifttag .save{align-self:flex-start;font:600 9.5px/1 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);background:var(--k);padding:5px 8px;border-radius:99px}
+.paper .total.gift{overflow:visible;padding-right:56px;margin-top:12px}
+.paper .total.gift::before{border-radius:inherit}
+.paper .total.gift::after{content:"";position:absolute;top:0;bottom:0;right:22px;width:11px;background:linear-gradient(90deg,#B8913C,#E9CB85 50%,#B8913C)}
+.paper .total.gift>*{z-index:1}
+.paper .total .bow{position:absolute;right:5px;top:-15px;width:44px;height:26px;z-index:2}
 @media (max-width:520px){
   .paper .hero{padding:20px 18px}.paper .body{padding:18px 18px 4px}.paper .foot{padding:12px 18px}
   .paper .parties{grid-template-columns:1fr}.paper td.i{display:none}.paper th.i{display:none}
@@ -268,6 +291,18 @@ nav.tabs button{position:relative}
   #print .paper .body{flex:1;padding-top:18px}
   #print .paper .hero{padding:22px 28px 20px}
   #print .paper .headline{margin-top:18px;font-size:24px}
+  #print .paper.fest .hero{padding-top:44px}
+  #print .paper.fest .headline{margin-top:10px}
+  #print .paper.fest .season{margin-top:14px}
+  #print .paper.fest .facts{margin-top:12px}
+  #print .paper.fest .sum{margin-top:8px}
+  #print .paper.fest .gifttag{margin:2px auto 2px 4px;padding-top:10px;padding-bottom:10px}
+  #print .paper.fest .total.gift{margin-top:10px}
+  #print .paper.fest td{padding:7px 6px}
+  #print .paper.fest .h4{margin:14px 0 7px}
+  #print .paper.fest .notes{margin-top:12px}
+  #print .paper.fest .sign{margin-top:20px}
+  #print .paper.fest .thanks{margin:14px 0 10px}
   #print .paper .parties{margin-bottom:16px}
   #print .paper td{padding:8px 6px}
   #print .paper .h4{margin:18px 0 8px}
@@ -423,8 +458,8 @@ const COLLS = ["clients", "leads", "jobs", "tasks", "docs", "payments", "expense
 const DATA_COLLS = [...COLLS, "devices"];
 const DEFAULT_SETTINGS = {
   people: ["Damien", "Mari"],
-  bizName: "Mari & Damien",
-  bizTagline: "Websites for local businesses",
+  bizName: "Domain Studios",
+  bizTagline: "Websites that make customers choose you",
   bizEmail: "", bizPhone: "", bizAddress: "",
   bank: "",
   invPrefix: "INV-", quotePrefix: "Q-",
@@ -432,6 +467,10 @@ const DEFAULT_SETTINGS = {
   footer: "Thank you for your business!",
   logo: "", website: "",
   promises: ["Fixed price — agreed before we start", "Hosting included", "Ready in 3–5 business days"],
+  // Festive look on quotes: "auto" = quotes dated in December, "on" = always, "off" = never.
+  festive: "auto",
+  // Name printed on the discount line, e.g. "Deck the Domains". Each quote can change it.
+  discountName: "",
   pushKey: "", pushWorker: "", tz: "Africa/Johannesburg",
   checklist: ["Get logo & photos", "Get business info & text", "Register domain", "Build first draft", "Client feedback", "Final changes", "Go live", "Send final invoice"],
   updatedAt: 0,
@@ -601,6 +640,12 @@ const docTotal = d => {
   const vat = d.type === "invoice" || d.type === "quote" ? (sub - disc) * num(d.vat ?? 0) / 100 : 0;
   return { sub, disc, vat, total: sub - disc + vat };
 };
+// What the discount line is called on a quote or invoice.
+const discLabel = d => String(d.discountName || "").trim() || "Discount";
+// Quotes get the festive look in December (by the quote's date), or always / never if set in Settings.
+const isFestive = d => d.type === "quote" && (S.settings.festive === "on" || (S.settings.festive !== "off" && String(d.date || "").slice(5, 7) === "12"));
+// Domain Studios "D" mark, used on quotes & invoices until a logo is uploaded in Settings.
+const DS_MARK = `<svg class="mark" viewBox="0 0 48 48" aria-label="Domain Studios"><path d="M8 5h18l14 14v10L26 43H8z" fill="#F5F0E3"/><path d="M16.5 15.5 29 24l-12.5 8.5z" fill="#C8F55A"/></svg>`;
 const paidOn = d => S.payments.filter(p => p.docId === d.id).reduce((a, p) => a + num(p.amount), 0);
 const balance = d => docTotal(d).total - paidOn(d);
 function invStatus(d) {
@@ -1479,7 +1524,7 @@ function newDoc(type, preset = {}) {
   return {
     type, number: nextDocNumber(type), date: t, status: "draft", vat: S.settings.vat,
     ...(type === "invoice" ? { dueDate: addDays(t, num(S.settings.terms) || 7) } : { validUntil: addDays(t, num(S.settings.quoteValid) || 14) }),
-    items: [{ d: "", q: 1, p: "" }], notes: "", ...preset,
+    items: [{ d: "", q: 1, p: "" }], notes: "", discountName: S.settings.discountName || "", ...preset,
   };
 }
 function editDoc(rec) {
@@ -1497,8 +1542,9 @@ function editDoc(rec) {
       <div class="f"><label>Items</label><div class="items" id="items">${items.map(itemRow).join("")}</div>
         <button class="btn sm" id="addItem" type="button" style="align-self:flex-start">${icon("plus")}Add line</button>
         <div class="small muted" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">Quick add: ${["Website design", "Domain (1 year)", "Hosting (1 year)", "Monthly upkeep", "Logo design", "Extra page"].map(q => `<button type="button" class="pill" data-quick="${q}" style="border:0;cursor:pointer">${q}</button>`).join("")}</div></div>
+      ${fieldHTML({ k: "discountName", label: "Discount name", half: true, ph: "e.g. Deck the Domains" }, rec.discountName)}
       ${fieldHTML({ k: "discount", label: "Discount (R)", type: "money", half: true }, rec.discount)}
-      ${fieldHTML({ k: "vat", label: "VAT %", type: "money", half: true, hint: "Leave 0 if you're not VAT registered" }, rec.vat ?? 0)}
+      ${fieldHTML({ k: "vat", label: "VAT %", type: "money", hint: "Leave 0 if you're not VAT registered" }, rec.vat ?? 0)}
       ${fieldHTML({ k: "notes", label: "Note on the " + (isQ ? "quote" : "invoice"), type: "textarea", ph: isQ ? "What's included, timeline, 50% deposit to start…" : "Optional" }, rec.notes)}
       <div class="f"><div class="card pad" style="display:flex;justify-content:space-between;align-items:center"><span class="muted">Total</span><b id="docTotal" style="font-family:var(--display);font-size:22px"></b></div></div>
     </div>`,
@@ -1515,7 +1561,7 @@ function editDoc(rec) {
       $$("[data-quick]", ov).forEach(b => b.onclick = () => { const l = read().filter(x => x.d || num(x.p)); redraw([...l, { d: b.dataset.quick, q: 1, p: "" }]); $$(".it", box).pop().querySelector('[data-k="p"]').focus(); });
       recalc();
       ov.querySelector("[data-save]").onclick = () => {
-        const out = { ...rec, number: val("number").trim() || nextDocNumber(rec.type), clientId: val("clientId"), date: val("date"), discount: val("discount") === "" ? "" : num(val("discount")), vat: num(val("vat")), notes: val("notes").trim(),
+        const out = { ...rec, number: val("number").trim() || nextDocNumber(rec.type), clientId: val("clientId"), date: val("date"), discount: val("discount") === "" ? "" : num(val("discount")), discountName: val("discountName").trim(), vat: num(val("vat")), notes: val("notes").trim(),
           items: read().filter(x => x.d.trim() || num(x.p)).map(x => ({ d: x.d.trim(), q: num(x.q) || 1, p: num(x.p) })) };
         if (isQ) out.validUntil = val("validUntil"); else out.dueDate = val("dueDate");
         if (!out.clientId && !out.leadId) { toast("Pick a client"); return; }
@@ -1536,40 +1582,46 @@ function paperHTML(d) {
   const who = c.business ? c : lead || {};
   const toLines = c.business ? [c.contact, c.address, c.email, c.phone] : lead ? [lead.contact, lead.area, lead.email, lead.phone] : [];
   const { sub, disc, vat, total } = docTotal(d), paid = paidOn(d), isQ = d.type === "quote", due = Math.max(0, total - paid);
+  const fest = isFestive(d), dName = String(d.discountName || "").trim();
   const words = String(st.bizName || "").trim().split(/\s+/), last = words.length > 1 ? words.pop() : "";
   const wordmark = `${esc(words.join(" "))}${last ? ` <span>${esc(last)}</span>` : ""}`;
   const business = who.business || "your business";
-  const headline = isQ ? `A website that makes customers choose <em>${esc(business)}</em>.` : due <= 0.005 && total > 0 ? `Paid in full. Thank you, <em>${esc(business)}</em>.` : `Invoice for <em>${esc(business)}</em>`;
+  const headline = isQ ? `${fest ? "Unwrap a website" : "A website"} that makes customers choose <em>${esc(business)}</em>.` : due <= 0.005 && total > 0 ? `Paid in full. Thank you, <em>${esc(business)}</em>.` : `Invoice for <em>${esc(business)}</em>`;
   const contact = [st.website, st.bizEmail, st.bizPhone].filter(Boolean);
   const promises = (st.promises || []).filter(Boolean);
-  return `<div class="paper">
+  const star = `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z"/></svg>`;
+  const bow = `<svg class="bow" viewBox="0 0 44 26" aria-hidden="true"><path d="M22 13C16 2 5 0 5 7.5S16 14 22 13z" fill="#D4AF5F" stroke="#9C7A2E" stroke-width="1.2"/><path d="M22 13C28 2 39 0 39 7.5S28 14 22 13z" fill="#D4AF5F" stroke="#9C7A2E" stroke-width="1.2"/><path d="M20 13l-6 12 4.5-1.4L21 26zM24 13l6 12-4.5-1.4L23 26z" fill="#B8913C"/><circle cx="22" cy="13" r="3.6" fill="#E9CB85" stroke="#9C7A2E" stroke-width="1.2"/></svg>`;
+  return `<div class="paper${fest ? " fest" : ""}">
     <div class="hero">
+      ${fest ? `<div class="lights" aria-hidden="true"></div><div class="sparkle" aria-hidden="true"></div>` : ""}
       <div class="ptop">
-        <div class="brand">${st.logo ? `<img src="${esc(st.logo)}" alt="">` : ""}<div><div class="word">${wordmark}</div>${st.bizTagline ? `<div class="tag">${esc(st.bizTagline)}</div>` : ""}</div></div>
+        <div class="brand">${st.logo ? `<img src="${esc(st.logo)}" alt="">` : DS_MARK}<div><div class="word">${wordmark}</div>${st.bizTagline ? `<div class="tag">${esc(st.bizTagline)}</div>` : ""}</div></div>
         <div class="docno"><div class="kind">${isQ ? "Quote" : "Invoice"}</div><div class="no">${esc(d.number)}</div></div>
       </div>
+      ${fest ? `<div class="season">${star}Season's greetings${star}</div>` : ""}
       <div class="headline">${headline}</div>
       <div class="facts">
         <div><b>Date</b>${niceDate(d.date, true)}</div>
         ${isQ ? (d.validUntil ? `<div><b>Valid until</b>${niceDate(d.validUntil, true)}</div>` : "") : (d.dueDate ? `<div><b>Due</b>${niceDate(d.dueDate, true)}</div>` : "")}
-        <div><b>Prepared by</b>${esc(ME())}</div>
+        ${isQ && disc && dName ? `<div><b>${fest ? "Festive offer" : "Offer"}</b>${esc(dName)}</div>` : ""}
       </div>
     </div>
     <div class="body">
       <div class="parties">
         <div class="party for"><span class="eyebrow">${isQ ? "Prepared for" : "Billed to"}</span><strong>${esc(who.business || "—")}</strong>${esc(toLines.filter(Boolean).join("\n"))}</div>
-        <div class="party"><span class="eyebrow">From</span><strong>${esc(st.bizName)}</strong>${esc([st.people.join(" & "), st.bizPhone, st.bizEmail, st.bizAddress].filter(Boolean).join("\n"))}</div>
+        <div class="party"><span class="eyebrow">From</span><strong>${esc(st.bizName)}</strong>${esc([st.bizPhone, st.bizEmail, st.bizAddress].filter(Boolean).join("\n"))}</div>
       </div>
       <table><thead><tr><th class="i">#</th><th>${isQ ? "What you get" : "Description"}</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead>
         <tbody>${(d.items || []).map((it, i) => `<tr><td class="i">${String(i + 1).padStart(2, "0")}</td><td class="d">${esc(it.d)}</td><td class="r">${esc(it.q)}</td><td class="r">${money(it.p)}</td><td class="r">${money(num(it.q || 1) * num(it.p))}</td></tr>`).join("")}</tbody></table>
       <div class="sum">
+        ${fest && disc ? `<div class="gifttag"><i class="hole"></i><span class="eyebrow">Festive offer</span><b>${esc(dName || "Festive discount")}</b><span class="save">You save ${money(disc)}</span></div>` : ""}
         ${disc || vat || (!isQ && paid) ? `<div class="lines">
           ${disc || vat ? `<div><span>Subtotal</span><span>${money(sub)}</span></div>` : ""}
-          ${disc ? `<div><span>Discount</span><span>−${money(disc)}</span></div>` : ""}
+          ${disc ? `<div class="disc"><span>${esc(discLabel(d))}</span><span>−${money(disc)}</span></div>` : ""}
           ${vat ? `<div><span>VAT (${num(d.vat)}%)</span><span>${money(vat)}</span></div>` : ""}
           ${!isQ && paid ? `<div><span>Total</span><span>${money(total)}</span></div><div><span>Paid</span><span>−${money(paid)}</span></div>` : ""}
         </div>` : ""}
-        <div class="total${!isQ && due <= 0.005 && total > 0 ? " paid" : ""}"><div class="eyebrow">${isQ ? "Total" : paid ? "Balance due" : "Amount due"}</div><div class="amt">${money(isQ ? total : due)}</div>${isQ ? `<span class="chip">Fixed price</span>` : due <= 0.005 && total > 0 ? `<span class="chip">Paid ✓</span>` : ""}</div>
+        <div class="total${!isQ && due <= 0.005 && total > 0 ? " paid" : ""}${fest ? " gift" : ""}">${fest ? bow : ""}<div class="eyebrow">${isQ ? "Total" : paid ? "Balance due" : "Amount due"}</div><div class="amt">${money(isQ ? total : due)}</div>${isQ ? `<span class="chip">Fixed price</span>` : due <= 0.005 && total > 0 ? `<span class="chip">Paid ✓</span>` : ""}</div>
       </div>
       ${d.notes ? `<div class="notes"><span class="eyebrow">${isQ ? "About this quote" : "Note"}</span>${esc(d.notes)}</div>` : ""}
       ${isQ && promises.length ? `<div class="h4">Our promise to you</div><div class="promises">${promises.map(p => `<div class="promise"><i>✓</i><span>${esc(p)}</span></div>`).join("")}</div>` : ""}
@@ -1580,7 +1632,7 @@ function paperHTML(d) {
           <div class="step"><b>Go live</b>Your site goes live, ready for customers.</div></div>
         <div class="sign"><div>Accepted by (name & signature)</div><div>Date</div></div>` : ""}
       ${!isQ && st.bank && due > 0.005 ? `<div class="bank"><span class="eyebrow">Banking details</span>${esc(st.bank)}\n<b>Reference: ${esc(d.number)}</b></div>` : ""}
-      <div class="thanks">${esc(st.footer)}${st.people.length ? ` — <b>${esc(st.people.join(" & "))}</b>` : ""}</div>
+      <div class="thanks">${fest ? `${st.footer ? esc(st.footer) + " " : ""}Wishing you a merry Christmas and a prosperous New Year. — <b>${esc(st.bizName)}</b>` : `${esc(st.footer)}${st.bizName ? ` — <b>${esc(st.bizName)}</b>` : ""}`}</div>
     </div>
     ${contact.length ? `<div class="foot">${contact.map((x, i) => i === 0 ? `<b>${esc(x)}</b>` : `<span>${esc(x)}</span>`).join("")}</div>` : ""}
   </div>`;
@@ -1631,7 +1683,11 @@ function docMessage(d) {
   const name = (c.contact || "").split(" ")[0];
   let m = `Hi${name ? " " + name : ""}, here's ${isQ ? "our quote" : "your invoice"} ${d.number} for ${money(total)}.`;
   if (!isQ) { const b = balance(d); if (b < total) m += ` Balance due: ${money(b)}.`; if (d.dueDate) m += ` Due ${niceDate(d.dueDate, true)}.`; if (S.settings.bank) m += `\n\nBanking details:\n${S.settings.bank}\nRef: ${d.number}`; }
-  else if (d.validUntil) m += ` It's valid until ${niceDate(d.validUntil, true)}.`;
+  else {
+    const disc = docTotal(d).disc, nm = String(d.discountName || "").trim();
+    if (disc) m += ` That includes ${nm ? `our ${nm} discount` : "a discount"} of ${money(disc)}.`;
+    if (d.validUntil) m += ` It's valid until ${niceDate(d.validUntil, true)}.`;
+  }
   return m + `\n\nThanks!\n${ME()} – ${S.settings.bizName}`;
 }
 
@@ -1798,12 +1854,14 @@ function settingsSheet() {
         ${fieldHTML({ k: "footer", label: "Thank-you line", half: true }, st.footer)}
         ${fieldHTML({ k: "website", label: "Website", half: true, ph: "domainstudios.co.za" }, st.website)}
         ${fieldHTML({ k: "promises", label: "Promises on quotes (one per line)", type: "textarea" }, (st.promises || []).join("\n"))}
+        ${fieldHTML({ k: "discountName", label: "Discount name on new quotes", half: true, ph: "e.g. Deck the Domains", hint: "You can still change it on each quote" }, st.discountName)}
+        ${fieldHTML({ k: "festive", label: "Festive look on quotes", type: "select", half: true, options: [["auto", "December only"], ["on", "Always on"], ["off", "Off"]] }, st.festive || "auto")}
         ${fieldHTML({ k: "people", label: "Your two names (comma between)", half: true }, st.people.join(", "))}
         ${fieldHTML({ k: "checklist", label: "Steps for every new job (one per line)", type: "textarea" }, st.checklist.join("\n"))}
       </form>
       <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
-        <div style="width:64px;height:48px;border-radius:10px;background:#090B1F;display:grid;place-items:center;flex:none">${st.logo ? `<img src="${esc(st.logo)}" alt="" style="max-width:52px;max-height:36px">` : `<span style="color:#D4AF5F;font-size:10px;font-weight:700">LOGO</span>`}</div>
-        <div class="small" style="flex:1"><b>Logo on quotes & invoices</b><br><span class="muted">A PNG with a see-through background looks best on the dark header.</span></div>
+        <div style="width:64px;height:48px;border-radius:10px;background:#090B1F;display:grid;place-items:center;flex:none">${st.logo ? `<img src="${esc(st.logo)}" alt="" style="max-width:52px;max-height:36px">` : DS_MARK.replace('class="mark"', 'class="mark" style="width:32px;height:32px"')}</div>
+        <div class="small" style="flex:1"><b>Logo on quotes & invoices</b><br><span class="muted">${st.logo ? "A PNG with a see-through background looks best on the dark header." : "Using the Domain Studios D mark. Add your logo file (PNG with a see-through background) to use that instead."}</span></div>
         <label class="btn sm">${st.logo ? "Change" : "Add"}<input type="file" accept="image/*" id="logoFile" hidden></label>${st.logo ? `<button class="btn sm ghost" data-act="logo-remove">Remove</button>` : ""}
       </div>
       <button class="btn primary" style="width:100%;margin-top:12px" data-act="save-settings">Save details</button></div>
@@ -1908,14 +1966,14 @@ const ACT = {
   "quote-to-inv": id => {
     const q = get("docs", id);
     if (!q.clientId) { toast("Make the lead a client first"); return; }
-    const inv = newDoc("invoice", { clientId: q.clientId, jobId: q.jobId, items: q.items.map(x => ({ ...x })), discount: q.discount, vat: q.vat, fromQuote: q.id });
+    const inv = newDoc("invoice", { clientId: q.clientId, jobId: q.jobId, items: q.items.map(x => ({ ...x })), discount: q.discount, discountName: q.discountName || "", vat: q.vat, fromQuote: q.id });
     upsert("docs", { ...q, status: "invoiced" });
     upsert("docs", inv); closeSheet(); docDetail(inv.id); toast(`Invoice ${inv.number} created`);
   },
   "doc-print": id => printDoc(get("docs", id)),
   "doc-wa": id => { const d = get("docs", id), c = get("clients", d.clientId) || (d.leadId && get("leads", d.leadId)) || {}; window.open(c.phone ? waLink(c.phone, docMessage(d)) : "https://wa.me/?text=" + encodeURIComponent(docMessage(d)), "_blank"); if (d.status === "draft") upsert("docs", { ...d, status: "sent", sentOn: today() }); },
   "doc-mail": id => { const d = get("docs", id), c = get("clients", d.clientId) || {}; location.href = `mailto:${encodeURIComponent(c.email || "")}?subject=${encodeURIComponent(`${d.type === "quote" ? "Quote" : "Invoice"} ${d.number} from ${S.settings.bizName}`)}&body=${encodeURIComponent(docMessage(d) + "\n\n(PDF attached)")}`; },
-  "doc-dup": id => { const d = JSON.parse(JSON.stringify(get("docs", id))); for (const k of ["id", "createdAt", "updatedAt", "by", "sentOn", "fromQuote"]) delete d[k]; closeSheet(); editDoc({ ...newDoc(d.type), clientId: d.clientId, jobId: d.jobId, items: d.items, discount: d.discount, vat: d.vat, notes: d.notes }); },
+  "doc-dup": id => { const d = JSON.parse(JSON.stringify(get("docs", id))); for (const k of ["id", "createdAt", "updatedAt", "by", "sentOn", "fromQuote"]) delete d[k]; closeSheet(); editDoc({ ...newDoc(d.type), clientId: d.clientId, jobId: d.jobId, items: d.items, discount: d.discount, discountName: d.discountName || "", vat: d.vat, notes: d.notes }); },
   "toggle-task": (id, el) => { const t = get("tasks", id); upsert("tasks", { ...t, done: el.checked, doneAt: el.checked ? Date.now() : null, snoozeUntil: el.checked ? null : t.snoozeUntil }); if (el.checked) toast("Done ✓"); const top = SHEETS[SHEETS.length - 1]; if (top && top.dataset.key) { const [k, kid] = top.dataset.key.split(":"); refreshTop(() => ({ lead: leadDetail, client: clientDetail })[k]?.(kid)); } },
   "pick-me": id => { CFG.me = id; saveCfg(); if (SHEETS.length) refreshTop(settingsSheet); render(); checkPush(); syncNow(true); },
   "push-on": () => turnOnPush(), "push-off": () => turnOffPush(), "push-test": () => sendTestPush(),
@@ -1930,6 +1988,7 @@ const ACT = {
     saveSettings({ bizName: v("bizName").trim(), bizTagline: v("bizTagline").trim(), bizPhone: v("bizPhone").trim(), bizEmail: v("bizEmail").trim(), bizAddress: v("bizAddress").trim(), bank: v("bank").trim(),
       invPrefix: v("invPrefix"), quotePrefix: v("quotePrefix"), terms: num(v("terms")) || 7, quoteValid: num(v("quoteValid")) || 14, vat: num(v("vat")), footer: v("footer").trim(),
       website: v("website").trim().replace(/^https?:\/\//, "").replace(/\/$/, ""), promises: v("promises").split("\n").map(s => s.trim()).filter(Boolean),
+      discountName: v("discountName").trim(), festive: v("festive"),
       people: people.length === 2 ? people : S.settings.people, checklist: v("checklist").split("\n").map(s => s.trim()).filter(Boolean) });
     if (!S.settings.people.includes(oldMe)) { CFG.me = S.settings.people[0]; saveCfg(); }
     toast("Details saved"); refreshTop(settingsSheet);

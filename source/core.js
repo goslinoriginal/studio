@@ -130,8 +130,8 @@ const COLLS = ["clients", "leads", "jobs", "tasks", "docs", "payments", "expense
 const DATA_COLLS = [...COLLS, "devices"];
 const DEFAULT_SETTINGS = {
   people: ["Damien", "Mari"],
-  bizName: "Mari & Damien",
-  bizTagline: "Websites for local businesses",
+  bizName: "Domain Studios",
+  bizTagline: "Websites that make customers choose you",
   bizEmail: "", bizPhone: "", bizAddress: "",
   bank: "",
   invPrefix: "INV-", quotePrefix: "Q-",
@@ -139,6 +139,10 @@ const DEFAULT_SETTINGS = {
   footer: "Thank you for your business!",
   logo: "", website: "",
   promises: ["Fixed price — agreed before we start", "Hosting included", "Ready in 3–5 business days"],
+  // Festive look on quotes: "auto" = quotes dated in December, "on" = always, "off" = never.
+  festive: "auto",
+  // Name printed on the discount line, e.g. "Deck the Domains". Each quote can change it.
+  discountName: "",
   pushKey: "", pushWorker: "", tz: "Africa/Johannesburg",
   checklist: ["Get logo & photos", "Get business info & text", "Register domain", "Build first draft", "Client feedback", "Final changes", "Go live", "Send final invoice"],
   updatedAt: 0,
@@ -308,6 +312,12 @@ const docTotal = d => {
   const vat = d.type === "invoice" || d.type === "quote" ? (sub - disc) * num(d.vat ?? 0) / 100 : 0;
   return { sub, disc, vat, total: sub - disc + vat };
 };
+// What the discount line is called on a quote or invoice.
+const discLabel = d => String(d.discountName || "").trim() || "Discount";
+// Quotes get the festive look in December (by the quote's date), or always / never if set in Settings.
+const isFestive = d => d.type === "quote" && (S.settings.festive === "on" || (S.settings.festive !== "off" && String(d.date || "").slice(5, 7) === "12"));
+// Domain Studios "D" mark, used on quotes & invoices until a logo is uploaded in Settings.
+const DS_MARK = `<svg class="mark" viewBox="0 0 48 48" aria-label="Domain Studios"><path d="M8 5h18l14 14v10L26 43H8z" fill="#F5F0E3"/><path d="M16.5 15.5 29 24l-12.5 8.5z" fill="#C8F55A"/></svg>`;
 const paidOn = d => S.payments.filter(p => p.docId === d.id).reduce((a, p) => a + num(p.amount), 0);
 const balance = d => docTotal(d).total - paidOn(d);
 function invStatus(d) {
