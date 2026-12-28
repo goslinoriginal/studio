@@ -1045,4 +1045,13 @@ function joinFromCode(code) {
   if (tk) ready.finally(() => { const t = get("tasks", tk[1]); if (t && CFG.me) editTask({ ...t }); });
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
   ready.finally(checkPush);
+  // One-time: add the "switching providers" term to terms that were already saved
+  ready.finally(() => {
+    const st = S.settings, terms = st.quoteTerms || [];
+    if (st.switchTerm || !CFG.me) return;
+    if (terms.some(t => /switch you over/i.test(t))) { saveSettings({ switchTerm: 1 }); return; }
+    const at = terms.findIndex(t => /POPIA/i.test(t));
+    const next = at < 0 ? [...terms, SWITCH_TERM] : [...terms.slice(0, at), SWITCH_TERM, ...terms.slice(at)];
+    saveSettings({ quoteTerms: next, switchTerm: 1 });
+  });
 })();

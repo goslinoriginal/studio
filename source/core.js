@@ -125,6 +125,8 @@ const EXPENSE_CATS = ["Hosting", "Domain", "Software / AI", "Ads & marketing", "
 const PAY_METHODS = ["EFT", "Cash", "Card", "SnapScan / Zapper", "Other"];
 
 /* ---------- Data ---------- */
+// Added to the quote terms in Dec 2026 (also added to terms already saved, once).
+const SWITCH_TERM = "Moving from another website company? You may need to cancel your website or hosting plan with them so we can switch you over to Domain Studios. This doesn't include your domain: it must always stay paid, and that's between you and the company you registered it with.";
 const COLLS = ["clients", "leads", "jobs", "tasks", "docs", "payments", "expenses"];
 // Everything that gets saved and synced. "devices" = phones with notifications switched on.
 const DATA_COLLS = [...COLLS, "devices"];
@@ -160,6 +162,7 @@ const DEFAULT_SETTINGS = {
     "The once-off amount is paid before your website goes live.",
     "Upkeep is billed monthly. You can stop it any time with one month's notice.",
     "Please only send us photos, logos and text you have the right to use.",
+    SWITCH_TERM,
     "We keep your details private and only use them for your project, in line with POPIA.",
   ],
   // Festive look on quotes: "auto" = quotes dated in December, "on" = always, "off" = never.

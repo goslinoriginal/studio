@@ -473,6 +473,15 @@ nav.tabs button{position:relative}
   #print .qover{margin:10px 0 2px}
   /* longer quotes: shrink page 1 a little so it still fits on one sheet */
   #print .qdoc.long .q1{zoom:.9;min-height:329mm}
+  #print .q2 .qhero.small{padding:18px 30px 18px}
+  #print .q2 .qtitle{margin-top:14px}
+  #print .q2 .qbody{padding-top:18px}
+  #print .q2 .qgloss{margin-bottom:18px}
+  #print .q2 .qgloss div{padding:8px 0 9px}
+  #print .q2 .qterms{gap:6px;margin-bottom:16px}
+  #print .q2 .qaccept{padding:13px 18px;margin-bottom:12px}
+  #print .q2 .qsign{margin-top:28px}
+  #print .q2 .qthanks{margin-bottom:12px}
 }
 
 /* ---------- Welcome ---------- */
@@ -615,6 +624,8 @@ const EXPENSE_CATS = ["Hosting", "Domain", "Software / AI", "Ads & marketing", "
 const PAY_METHODS = ["EFT", "Cash", "Card", "SnapScan / Zapper", "Other"];
 
 /* ---------- Data ---------- */
+// Added to the quote terms in Dec 2026 (also added to terms already saved, once).
+const SWITCH_TERM = "Moving from another website company? You may need to cancel your website or hosting plan with them so we can switch you over to Domain Studios. This doesn't include your domain: it must always stay paid, and that's between you and the company you registered it with.";
 const COLLS = ["clients", "leads", "jobs", "tasks", "docs", "payments", "expenses"];
 // Everything that gets saved and synced. "devices" = phones with notifications switched on.
 const DATA_COLLS = [...COLLS, "devices"];
@@ -650,6 +661,7 @@ const DEFAULT_SETTINGS = {
     "The once-off amount is paid before your website goes live.",
     "Upkeep is billed monthly. You can stop it any time with one month's notice.",
     "Please only send us photos, logos and text you have the right to use.",
+    SWITCH_TERM,
     "We keep your details private and only use them for your project, in line with POPIA.",
   ],
   // Festive look on quotes: "auto" = quotes dated in December, "on" = always, "off" = never.
@@ -2434,6 +2446,15 @@ function joinFromCode(code) {
   if (tk) ready.finally(() => { const t = get("tasks", tk[1]); if (t && CFG.me) editTask({ ...t }); });
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
   ready.finally(checkPush);
+  // One-time: add the "switching providers" term to terms that were already saved
+  ready.finally(() => {
+    const st = S.settings, terms = st.quoteTerms || [];
+    if (st.switchTerm || !CFG.me) return;
+    if (terms.some(t => /switch you over/i.test(t))) { saveSettings({ switchTerm: 1 }); return; }
+    const at = terms.findIndex(t => /POPIA/i.test(t));
+    const next = at < 0 ? [...terms, SWITCH_TERM] : [...terms.slice(0, at), SWITCH_TERM, ...terms.slice(at)];
+    saveSettings({ quoteTerms: next, switchTerm: 1 });
+  });
 })();
 </script>
 </body>
