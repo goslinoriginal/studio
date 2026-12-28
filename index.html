@@ -352,6 +352,118 @@ nav.tabs button{position:relative}
   @page{size:A4;margin:0}
 }
 
+/* ---------- Customer quote: page 1 sells, page 2 explains (Domain Studios brand) ---------- */
+.qdoc{--k:#090B1F;--roy:#2F4BDB;--gold:#D4AF5F;--gold2:#A9852F;--lime:#C8F55A;--cream:#F6F1E4;--tx:#1B1E33;--mu:#6B6F86;--ln:#E8E3D6;
+  display:flex;flex-direction:column;gap:14px;font:12.5px/1.55 "Montserrat",var(--body);color:var(--tx);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qpage{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.qdoc .eyebrow{font:600 9.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
+.qhero{position:relative;background:var(--k);color:var(--cream);padding:24px 30px 28px;overflow:hidden}
+.qhero::before{content:"";position:absolute;inset:0;background:radial-gradient(110% 130% at 100% 0%,rgba(47,75,219,.6),rgba(47,75,219,0) 55%),radial-gradient(70% 110% at 0% 100%,rgba(212,175,95,.16),rgba(212,175,95,0) 60%);pointer-events:none}
+.qhero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--gold) 0 72%,var(--lime) 72% 100%)}
+.qhero>*{position:relative}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.qbrand{display:flex;align-items:center;gap:10px;min-width:0}
+.qbrand img{display:block;height:26px;width:auto;max-width:100%}
+.qbrand img.mark{height:36px;max-width:110px;object-fit:contain}
+.qword{font:800 15px/1 "Montserrat",sans-serif;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.qmeta{text-align:right;font:500 10px/1.6 "Geist Mono",monospace;letter-spacing:.05em;color:rgba(246,241,228,.7);white-space:nowrap;flex:none}
+.qmeta b{display:block;font-weight:600;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime)}
+.qhero h1{margin:32px 0 0;font:700 clamp(21px,5.6vw,31px)/1.12 "Montserrat",sans-serif;letter-spacing:-.015em;max-width:22ch}
+.qhero h1 em{font-style:normal;color:var(--gold)}
+.qfor{margin:12px 0 0;font-size:12px;color:rgba(246,241,228,.72)}
+.qfor b{color:var(--cream);font-weight:600}
+.qseason{display:inline-flex;margin-top:22px;font:600 9.5px/1 "Geist Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(212,175,95,.45);background:rgba(212,175,95,.08);border-radius:99px;padding:6px 11px}
+.qseason+h1{margin-top:14px}
+.qdoc.fest .qhero::after{height:6px;background:repeating-linear-gradient(-45deg,var(--gold) 0 6px,var(--cream) 6px 12px)}
+.qbody{padding:26px 30px 10px;flex:1}
+.qh{font:700 14px/1.2 "Montserrat",sans-serif;margin:0 0 13px;display:flex;align-items:center;gap:9px}
+.qh::before{content:"";width:18px;height:2px;background:var(--gold);flex:none}
+.qchecks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 20px}
+.qchecks li{display:flex;gap:10px;align-items:flex-start;font-weight:600;line-height:1.4}
+.qchecks i,.qpromise i{flex:none;width:19px;height:19px;border-radius:6px;background:var(--k);color:var(--lime);display:grid;place-items:center;font:700 10.5px/1 "Montserrat",sans-serif;font-style:normal}
+.qnote{margin-top:18px;padding:12px 15px;background:var(--cream);border-radius:12px;white-space:pre-line;font-size:12px}
+.qnote .eyebrow{display:block;margin-bottom:6px;color:var(--gold2)}
+.qprice{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:24px}
+.qinvest{position:relative;background:var(--k);color:var(--cream);border-radius:16px;padding:18px 20px 19px;overflow:hidden}
+.qinvest::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 120% at 100% 0%,rgba(47,75,219,.55),rgba(47,75,219,0) 60%);pointer-events:none}
+.qinvest>*{position:relative}
+.qinvest .eyebrow{color:rgba(246,241,228,.62)}
+.qwas{margin-top:9px;font:500 11px/1.4 "Geist Mono",monospace;color:rgba(246,241,228,.55)}
+.qwas span{display:block;color:var(--lime)}
+.qamt{font:600 32px/1.1 "Geist Mono",monospace;color:var(--gold);margin-top:8px;letter-spacing:-.02em}
+.qamt small,.qamt2 small{font:500 11px "Montserrat",sans-serif;letter-spacing:0;margin-left:3px}
+.qamt small{color:rgba(246,241,228,.7)}
+.qchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.qchip{display:inline-block;font:600 9px/1 "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:5px 8px;border-radius:99px;background:var(--lime);color:var(--k)}
+.qchip.ghost{background:transparent;color:rgba(246,241,228,.85);box-shadow:inset 0 0 0 1px rgba(246,241,228,.28)}
+.qchip.free{background:#E1F3E8;color:#1F7A55;margin-top:12px}
+.qinvest .qday{color:rgba(246,241,228,.7)}
+.qmonthly{border:1px solid var(--ln);border-radius:16px;padding:18px 20px;background:linear-gradient(180deg,#fff,var(--cream))}
+.qamt2{font:600 22px/1.15 "Geist Mono",monospace;margin-top:9px;letter-spacing:-.01em}
+.qamt2 small{color:var(--mu)}
+.qday{font-size:11.5px;color:var(--mu);margin-top:5px}
+.qmitems{font-size:11px;color:var(--mu);margin-top:9px;padding-top:9px;border-top:1px dashed var(--ln);line-height:1.45}
+.qextras{margin-top:24px}
+.qegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.qextra{border:1.5px dashed #DCCDA6;border-radius:12px;padding:11px 13px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.qextra b{font-weight:600;font-size:12px;line-height:1.35}
+.qextra span{font:600 12px "Geist Mono",monospace;white-space:nowrap;color:var(--gold2)}
+.qextra small{font-size:9.5px;color:var(--mu);margin-left:1px}
+.qextras p{font-size:11px;color:var(--mu);margin:8px 0 0}
+.qpromise{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:24px;padding:13px 0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.qpromise span{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600}
+.qcta{margin-top:24px;border-radius:16px;background:var(--cream);padding:18px 20px;display:grid;gap:14px}
+.qcta h3{margin:0;font:700 18px/1.2 "Montserrat",sans-serif;letter-spacing:-.01em}
+.qcta p{margin:5px 0 0}
+.qwa{display:inline-flex;align-items:center;gap:8px;margin-top:11px;background:var(--k);color:var(--cream)!important;text-decoration:none;border-radius:99px;padding:9px 15px;font-weight:700;font-size:12px}
+.qwa i{width:8px;height:8px;border-radius:50%;background:var(--lime)}
+.qhold{font-size:11.5px;color:var(--gold2);font-weight:600}
+.qsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:qs}
+.qsteps div{font-size:11px;color:var(--mu);line-height:1.4;border-top:2px solid var(--k);padding-top:8px}
+.qsteps div::before{counter-increment:qs;content:"0" counter(qs);display:block;font:600 10px/1 "Geist Mono",monospace;color:var(--gold2);letter-spacing:.1em;margin-bottom:6px}
+.qsteps b{display:block;color:var(--tx);font-size:11.5px;margin-bottom:1px}
+.qover{font-size:10.5px;color:var(--mu);margin:16px 0 4px}
+.qfoot{background:var(--k);color:rgba(246,241,228,.75);padding:12px 30px;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;font:500 10px/1.5 "Geist Mono",monospace;letter-spacing:.03em}
+.qfoot b{color:var(--gold);font-weight:600}
+/* page 2 */
+.qhero.small{padding:20px 30px 22px}
+.qtitle{margin-top:20px;font:700 19px/1.2 "Montserrat",sans-serif;letter-spacing:-.01em}
+.qgloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 24px;margin:0 0 26px}
+.qgloss div{padding:10px 0 11px;border-bottom:1px solid var(--ln)}
+.qgloss dt{font-weight:700;font-size:12.5px}
+.qgloss dd{margin:3px 0 0;font-size:11.5px;color:var(--mu);line-height:1.5}
+.qterms{margin:0 0 24px;padding:0;list-style:none;counter-reset:qt;display:grid;gap:9px}
+.qterms li{display:flex;gap:12px;font-size:11.5px;line-height:1.55}
+.qterms li::before{counter-increment:qt;content:counter(qt,decimal-leading-zero);font:600 10px/1.75 "Geist Mono",monospace;color:var(--gold2);flex:none;width:18px}
+.qaccept{border:1px solid var(--ln);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.qaccept p{margin:0}
+.qsign{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-top:36px}
+.qsign div{border-top:1px solid var(--tx);padding-top:6px;font:500 9.5px/1 "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
+.qthanks{font-size:12px;color:var(--mu);margin:0 0 20px}
+.qthanks b{color:var(--tx)}
+@media (max-width:520px){
+  .qhero,.qhero.small{padding-left:18px;padding-right:18px}.qbody{padding:20px 18px 8px}.qfoot{padding:12px 18px}
+  .qsteps{grid-template-columns:1fr}.qmeta{font-size:9px}
+}
+@media print{
+  #print .qdoc{display:block;font-size:12px}
+  #print .qpage{border:0;border-radius:0;min-height:296mm;break-after:page;page-break-after:always}
+  #print .qpage:last-child{break-after:auto;page-break-after:auto}
+  #print .qprice,#print .qcta,#print .qextras,#print .qaccept{break-inside:avoid}
+  #print .qhero{padding:20px 30px 22px}
+  #print .qhero h1{margin-top:22px;font-size:27px}
+  #print .qseason{margin-top:16px}#print .qseason+h1{margin-top:10px}
+  #print .qbody{padding:20px 30px 6px}
+  #print .qchecks{gap:8px 20px}
+  #print .qnote{margin-top:14px;padding:10px 14px}
+  #print .qprice,#print .qextras{margin-top:18px}
+  #print .qpromise{margin-top:18px;padding:10px 0}
+  #print .qcta{margin-top:18px;padding:14px 18px;gap:10px}
+  #print .qover{margin:10px 0 2px}
+  /* longer quotes: shrink page 1 a little so it still fits on one sheet */
+  #print .qdoc.long .q1{zoom:.9;min-height:329mm}
+}
+
 /* ---------- Welcome ---------- */
 .welcome{max-width:460px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top,0px)) 20px 40px}
 .welcome .logo{width:76px;height:76px;border-radius:22px;margin-bottom:18px}
@@ -506,6 +618,27 @@ const DEFAULT_SETTINGS = {
   footer: "Thank you for your business!",
   logo: "", website: "",
   promises: ["Fixed price — agreed before we start", "Hosting included", "Ready in 3–5 business days"],
+  // Page 2 of every quote. One per line; glossary lines are "Word: what it means".
+  quoteGlossary: [
+    "Once-off: Paid one time, for designing and building your website.",
+    "Upkeep: A small monthly fee that keeps your website online and up to date, and covers the changes listed on your quote.",
+    "Hosting: The place your website lives online so people can visit it.",
+    "Domain: Your website's address, like yourbusiness.co.za.",
+    "Optional extra: Something you can add if you'd like. It isn't part of the price due now.",
+    "Preview: A private link where you see your website before anyone else does.",
+    "Go live: The moment your website is switched on for the world to see.",
+    "Mobile-friendly: Looks and works properly on phones, where most of your customers will find you.",
+  ],
+  quoteTerms: [
+    "This quote is valid until the date shown on page 1.",
+    "The price is fixed for everything listed. If you'd like something extra, we'll quote it first, so there are no surprise costs.",
+    "We start once you accept this quote and send us your content: your logo, photos and information about your business.",
+    "You'll see a preview before anything goes live, and we'll make your changes.",
+    "The once-off amount is paid before your website goes live.",
+    "Upkeep is billed monthly. You can stop it any time with one month's notice.",
+    "Please only send us photos, logos and text you have the right to use.",
+    "We keep your details private and only use them for your project, in line with POPIA.",
+  ],
   // Festive look on quotes: "auto" = quotes dated in December, "on" = always, "off" = never.
   festive: "auto",
   // Name printed on the discount line, e.g. "Deck the Domains". Each quote can change it.
@@ -1644,7 +1777,93 @@ function editDoc(rec) {
     },
   });
 }
+/* ---------- The quote the customer sees: page 1 sells, page 2 explains ----------
+   No quote number (that's just for us). Included work is shown as one bundle with one price,
+   upkeep is shown per month and per day, extras are clearly optional, and it ends with one
+   easy next step. Terms and a glossary live on page 2 so page 1 stays clean. */
+function waLink(phone) {
+  let n = String(phone || "").replace(/\D/g, "");
+  if (!n) return "";
+  if (n.startsWith("0")) n = "27" + n.slice(1);
+  return "https://wa.me/" + n;
+}
+function quoteHTML(d) {
+  const st = S.settings, c = get("clients", d.clientId) || {}, lead = d.leadId && get("leads", d.leadId);
+  const who = c.business ? c : lead || {};
+  const business = String(who.business || "").trim(), contact = String(who.contact || "").trim();
+  const T = docTotal(d), items = (d.items || []).filter(it => String(it.d || "").trim() || num(it.p));
+  const fest = isFestive(d), dName = String(d.discountName || "").trim();
+  const inc = items.filter(it => !it.opt && !isMonthly(it)), incMonthly = items.filter(it => !it.opt && isMonthly(it)), extras = items.filter(it => it.opt);
+  const monthlyOnly = !inc.length && T.monthly > 0;
+  const team = (st.people || []).filter(Boolean).join(" & "), bizName = st.bizName || "Domain Studios";
+  const wa = waLink(st.bizPhone), site = String(st.website || "").replace(/^https?:\/\//, "");
+  const perDay = x => `R${Math.max(1, Math.round(x / 30))}`;
+  const brand = st.logo
+    ? `<div class="qbrand"><img class="mark" src="${esc(st.logo)}" alt=""><span class="qword">${esc(bizName)}</span></div>`
+    : `<div class="qbrand"><img src="${DS_LOGO}" alt="${esc(bizName)}"></div>`;
+  const meta = `<div class="qmeta"><b>Website quote</b>${niceDate(d.date, true)}</div>`;
+  const foot = `<footer class="qfoot"><span>From <b>${esc(team || bizName)}</b>${team ? ` · ${esc(bizName)}` : ""}</span><span>${esc([site, st.bizEmail, st.bizPhone].filter(Boolean).join("  ·  "))}</span></footer>`;
+  const was = T.disc ? T.sub * (1 + T.rate) : 0;
+
+  // The price card
+  const invest = monthlyOnly
+    ? `<div class="qinvest"><span class="eyebrow">Your investment</span><div class="qamt">${money(T.monthlyInc)}<small>/month</small></div>
+        <div class="qday">That's about ${perDay(T.monthlyInc)} a day</div>
+        <div class="qchips">${T.firstFree ? `<span class="qchip">First month free</span>` : ""}<span class="qchip ghost">Fixed price</span></div></div>`
+    : `<div class="qinvest"><span class="eyebrow">${T.monthly && !T.firstFree ? "Due now" : "Your investment"}</span>
+        ${was ? `<div class="qwas"><s>${money(was)}</s><span>${esc(dName || (fest ? "Festive offer" : "Special offer"))}: you save ${money(T.disc * (1 + T.rate))}</span></div>` : ""}
+        <div class="qamt">${money(T.total)}</div>
+        <div class="qchips"><span class="qchip">Fixed price</span><span class="qchip ghost">Once-off</span>${T.vat ? `<span class="qchip ghost">Incl. VAT</span>` : ""}</div>
+        ${T.monthly && !T.firstFree ? `<div class="qday">Includes your first month of upkeep</div>` : ""}</div>`;
+  const monthlyCard = T.monthly && !monthlyOnly
+    ? `<div class="qmonthly"><span class="eyebrow">Then, to keep it running</span><div class="qamt2">${money(T.monthlyInc)}<small> /month</small></div>
+        <div class="qday">That's about ${perDay(T.monthlyInc)} a day</div>
+        ${incMonthly.length ? `<div class="qmitems">${incMonthly.map(it => esc(it.d)).join("<br>")}</div>` : ""}
+        ${T.firstFree ? `<span class="qchip free">Your first month is free</span>` : ""}</div>`
+    : "";
+  const checks = (monthlyOnly ? incMonthly : inc).map(it => `<li><i>✓</i><span>${esc(it.d)}</span></li>`).join("");
+
+  const page1 = `<section class="qpage q1">
+    <header class="qhero">
+      <div class="qtop">${brand}${meta}</div>
+      ${fest ? `<div class="qseason">✦ Season's greetings ✦</div>` : ""}
+      <h1>${fest ? "Unwrap a website" : "A website"} that makes customers choose <em>${business ? esc(business) : "you"}</em>.</h1>
+      ${contact || business ? `<p class="qfor">Prepared for <b>${esc(contact || business)}</b>${contact && business ? ` at ${esc(business)}` : ""}</p>` : ""}
+    </header>
+    <div class="qbody">
+      ${checks ? `<h2 class="qh">What you're getting</h2><ul class="qchecks">${checks}</ul>` : ""}
+      ${d.notes ? `<div class="qnote"><span class="eyebrow">A note for you</span>${esc(d.notes)}</div>` : ""}
+      <div class="qprice">${invest}${monthlyCard}</div>
+      ${extras.length ? `<div class="qextras"><h2 class="qh">Want to add more?</h2><div class="qegrid">${extras.map(it => `<div class="qextra"><b>${esc(it.d)}</b><span>${money(lineAmt(it) * (1 + T.rate))}${isMonthly(it) ? "<small>/mo</small>" : ""}</span></div>`).join("")}</div>
+        <p>Optional, and not in the price above. Just tell us if you'd like ${extras.length > 1 ? "any of them" : "it"}.</p></div>` : ""}
+      ${(st.promises || []).length ? `<div class="qpromise">${st.promises.map(p => `<span><i>✓</i>${esc(p)}</span>`).join("")}</div>` : ""}
+      <div class="qcta">
+        <div><h3>Ready when you are</h3><p>Reply <b>“Yes”</b> on WhatsApp and we'll get started.</p>
+          ${wa ? `<a class="qwa" href="${wa}"><i></i>WhatsApp ${esc(st.bizPhone)}</a>` : ""}</div>
+        ${d.validUntil ? `<div class="qhold">⏳ This price is held for you until ${niceDate(d.validUntil, true)}</div>` : ""}
+        <div class="qsteps"><div><b>Say yes</b>Reply on WhatsApp</div><div><b>Send your content</b>Logo, photos and a few words about you</div><div><b>Preview &amp; go live</b>Check it, tweak it, launch it</div></div>
+      </div>
+      <p class="qover">The small print and what the words mean are on page 2.</p>
+    </div>
+    ${foot}
+  </section>`;
+
+  const gloss = (st.quoteGlossary || []).map(line => { const i = line.indexOf(":"); return i > 0 ? [line.slice(0, i).trim(), line.slice(i + 1).trim()] : [line.trim(), ""]; });
+  const page2 = `<section class="qpage q2">
+    <header class="qhero small"><div class="qtop">${brand}${meta}</div><div class="qtitle">The small print, made simple</div></header>
+    <div class="qbody">
+      ${gloss.length ? `<h2 class="qh">What the words mean</h2><dl class="qgloss">${gloss.map(([w, m]) => `<div><dt>${esc(w)}</dt>${m ? `<dd>${esc(m)}</dd>` : ""}</div>`).join("")}</dl>` : ""}
+      ${(st.quoteTerms || []).length ? `<h2 class="qh">Terms</h2><ol class="qterms">${st.quoteTerms.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
+      <div class="qaccept"><p><b>Happy with everything?</b> Reply “Yes” on WhatsApp, or sign below.</p><div class="qsign"><div>Name &amp; signature</div><div>Date</div></div></div>
+      <p class="qthanks">${fest ? "Wishing you a merry Christmas and a prosperous New Year." : esc(st.footer || "Thank you for considering us.")}${team ? ` — <b>${esc(team)}</b>` : ""}</p>
+    </div>
+    ${foot}
+  </section>`;
+  const busy = inc.length + extras.length + (T.monthly && !monthlyOnly ? 2 : 0) + (d.notes ? Math.ceil(String(d.notes).length / 110) + 1 : 0);
+  return `<div class="qdoc${fest ? " fest" : ""}${busy > 8 ? " long" : ""}">${page1}${page2}</div>`;
+}
 function paperHTML(d) {
+  if (d.type === "quote") return quoteHTML(d);
   const st = S.settings, c = get("clients", d.clientId) || {}, lead = d.leadId && get("leads", d.leadId);
   const who = c.business ? c : lead || {};
   const toLines = c.business ? [c.contact, c.address, c.email, c.phone] : lead ? [lead.contact, lead.area, lead.email, lead.phone] : [];
@@ -1734,7 +1953,8 @@ function docDetail(id) {
 function printDoc(d) {
   $("#print").innerHTML = paperHTML(d);
   const old = document.title;
-  document.title = `${d.number} - ${clientName(d.clientId)}`;
+  const lead = d.leadId && get("leads", d.leadId), biz = clientName(d.clientId) === "No client" && lead ? lead.business : clientName(d.clientId);
+  document.title = d.type === "quote" ? `Website quote - ${biz} - ${S.settings.bizName || "Domain Studios"}` : `${d.number} - ${biz}`;
   setTimeout(() => { window.print(); setTimeout(() => { document.title = old; }, 500); }, 50);
 }
 // Make an uploaded logo small enough to keep in the shared data file.
@@ -1753,7 +1973,7 @@ function shrinkImage(file, max) {
 function docMessage(d) {
   const c = get("clients", d.clientId) || {}, isQ = d.type === "quote", { total } = docTotal(d);
   const name = (c.contact || "").split(" ")[0];
-  const rec0 = docTotal(d); let m = `Hi${name ? " " + name : ""}, here's ${isQ ? "our quote" : "your invoice"} ${d.number} for ${money(total)}${isQ && (rec0.monthly || rec0.optMonthly) ? " due now" : ""}.`;
+  const rec0 = docTotal(d); let m = `Hi${name ? " " + name : ""}, here's ${isQ ? "our quote" : `your invoice ${d.number}`} for ${money(total)}${isQ && (rec0.monthly || rec0.optMonthly) ? " due now" : ""}.`;
   if (!isQ) { const b = balance(d); if (b < total) m += ` Balance due: ${money(b)}.`; if (d.dueDate) m += ` Due ${niceDate(d.dueDate, true)}.`; if (S.settings.bank) m += `\n\nBanking details:\n${S.settings.bank}\nRef: ${d.number}`; }
   else {
     const disc = docTotal(d).disc, nm = String(d.discountName || "").trim();
@@ -1929,6 +2149,8 @@ function settingsSheet() {
         ${fieldHTML({ k: "footer", label: "Thank-you line", half: true }, st.footer)}
         ${fieldHTML({ k: "website", label: "Website", half: true, ph: "domainstudios.co.za" }, st.website)}
         ${fieldHTML({ k: "promises", label: "Promises on quotes (one per line)", type: "textarea" }, (st.promises || []).join("\n"))}
+        ${fieldHTML({ k: "quoteGlossary", label: "Quote page 2: what the words mean (one per line, “Word: meaning”)", type: "textarea" }, (st.quoteGlossary || []).join("\n"))}
+        ${fieldHTML({ k: "quoteTerms", label: "Quote page 2: terms (one per line)", type: "textarea" }, (st.quoteTerms || []).join("\n"))}
         ${fieldHTML({ k: "discountName", label: "Discount name on new quotes", half: true, ph: "e.g. Deck the Domains", hint: "You can still change it on each quote" }, st.discountName)}
         ${fieldHTML({ k: "festive", label: "Festive look on quotes", type: "select", half: true, options: [["auto", "December only"], ["on", "Always on"], ["off", "Off"]] }, st.festive || "auto")}
         ${fieldHTML({ k: "people", label: "Your two names (comma between)", half: true }, st.people.join(", "))}
@@ -2063,6 +2285,7 @@ const ACT = {
     saveSettings({ bizName: v("bizName").trim(), bizTagline: v("bizTagline").trim(), bizPhone: v("bizPhone").trim(), bizEmail: v("bizEmail").trim(), bizAddress: v("bizAddress").trim(), bank: v("bank").trim(),
       invPrefix: v("invPrefix"), quotePrefix: v("quotePrefix"), terms: num(v("terms")) || 7, quoteValid: num(v("quoteValid")) || 14, vat: num(v("vat")), footer: v("footer").trim(),
       website: v("website").trim().replace(/^https?:\/\//, "").replace(/\/$/, ""), promises: v("promises").split("\n").map(s => s.trim()).filter(Boolean),
+      quoteGlossary: v("quoteGlossary").split("\n").map(s => s.trim()).filter(Boolean), quoteTerms: v("quoteTerms").split("\n").map(s => s.trim()).filter(Boolean),
       discountName: v("discountName").trim(), festive: v("festive"),
       people: people.length === 2 ? people : S.settings.people, checklist: v("checklist").split("\n").map(s => s.trim()).filter(Boolean) });
     if (!S.settings.people.includes(oldMe)) { CFG.me = S.settings.people[0]; saveCfg(); }

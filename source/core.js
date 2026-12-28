@@ -139,6 +139,27 @@ const DEFAULT_SETTINGS = {
   footer: "Thank you for your business!",
   logo: "", website: "",
   promises: ["Fixed price — agreed before we start", "Hosting included", "Ready in 3–5 business days"],
+  // Page 2 of every quote. One per line; glossary lines are "Word: what it means".
+  quoteGlossary: [
+    "Once-off: Paid one time, for designing and building your website.",
+    "Upkeep: A small monthly fee that keeps your website online and up to date, and covers the changes listed on your quote.",
+    "Hosting: The place your website lives online so people can visit it.",
+    "Domain: Your website's address, like yourbusiness.co.za.",
+    "Optional extra: Something you can add if you'd like. It isn't part of the price due now.",
+    "Preview: A private link where you see your website before anyone else does.",
+    "Go live: The moment your website is switched on for the world to see.",
+    "Mobile-friendly: Looks and works properly on phones, where most of your customers will find you.",
+  ],
+  quoteTerms: [
+    "This quote is valid until the date shown on page 1.",
+    "The price is fixed for everything listed. If you'd like something extra, we'll quote it first, so there are no surprise costs.",
+    "We start once you accept this quote and send us your content: your logo, photos and information about your business.",
+    "You'll see a preview before anything goes live, and we'll make your changes.",
+    "The once-off amount is paid before your website goes live.",
+    "Upkeep is billed monthly. You can stop it any time with one month's notice.",
+    "Please only send us photos, logos and text you have the right to use.",
+    "We keep your details private and only use them for your project, in line with POPIA.",
+  ],
   // Festive look on quotes: "auto" = quotes dated in December, "on" = always, "off" = never.
   festive: "auto",
   // Name printed on the discount line, e.g. "Deck the Domains". Each quote can change it.

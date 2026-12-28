@@ -401,7 +401,93 @@ function editDoc(rec) {
     },
   });
 }
+/* ---------- The quote the customer sees: page 1 sells, page 2 explains ----------
+   No quote number (that's just for us). Included work is shown as one bundle with one price,
+   upkeep is shown per month and per day, extras are clearly optional, and it ends with one
+   easy next step. Terms and a glossary live on page 2 so page 1 stays clean. */
+function waLink(phone) {
+  let n = String(phone || "").replace(/\D/g, "");
+  if (!n) return "";
+  if (n.startsWith("0")) n = "27" + n.slice(1);
+  return "https://wa.me/" + n;
+}
+function quoteHTML(d) {
+  const st = S.settings, c = get("clients", d.clientId) || {}, lead = d.leadId && get("leads", d.leadId);
+  const who = c.business ? c : lead || {};
+  const business = String(who.business || "").trim(), contact = String(who.contact || "").trim();
+  const T = docTotal(d), items = (d.items || []).filter(it => String(it.d || "").trim() || num(it.p));
+  const fest = isFestive(d), dName = String(d.discountName || "").trim();
+  const inc = items.filter(it => !it.opt && !isMonthly(it)), incMonthly = items.filter(it => !it.opt && isMonthly(it)), extras = items.filter(it => it.opt);
+  const monthlyOnly = !inc.length && T.monthly > 0;
+  const team = (st.people || []).filter(Boolean).join(" & "), bizName = st.bizName || "Domain Studios";
+  const wa = waLink(st.bizPhone), site = String(st.website || "").replace(/^https?:\/\//, "");
+  const perDay = x => `R${Math.max(1, Math.round(x / 30))}`;
+  const brand = st.logo
+    ? `<div class="qbrand"><img class="mark" src="${esc(st.logo)}" alt=""><span class="qword">${esc(bizName)}</span></div>`
+    : `<div class="qbrand"><img src="${DS_LOGO}" alt="${esc(bizName)}"></div>`;
+  const meta = `<div class="qmeta"><b>Website quote</b>${niceDate(d.date, true)}</div>`;
+  const foot = `<footer class="qfoot"><span>From <b>${esc(team || bizName)}</b>${team ? ` · ${esc(bizName)}` : ""}</span><span>${esc([site, st.bizEmail, st.bizPhone].filter(Boolean).join("  ·  "))}</span></footer>`;
+  const was = T.disc ? T.sub * (1 + T.rate) : 0;
+
+  // The price card
+  const invest = monthlyOnly
+    ? `<div class="qinvest"><span class="eyebrow">Your investment</span><div class="qamt">${money(T.monthlyInc)}<small>/month</small></div>
+        <div class="qday">That's about ${perDay(T.monthlyInc)} a day</div>
+        <div class="qchips">${T.firstFree ? `<span class="qchip">First month free</span>` : ""}<span class="qchip ghost">Fixed price</span></div></div>`
+    : `<div class="qinvest"><span class="eyebrow">${T.monthly && !T.firstFree ? "Due now" : "Your investment"}</span>
+        ${was ? `<div class="qwas"><s>${money(was)}</s><span>${esc(dName || (fest ? "Festive offer" : "Special offer"))}: you save ${money(T.disc * (1 + T.rate))}</span></div>` : ""}
+        <div class="qamt">${money(T.total)}</div>
+        <div class="qchips"><span class="qchip">Fixed price</span><span class="qchip ghost">Once-off</span>${T.vat ? `<span class="qchip ghost">Incl. VAT</span>` : ""}</div>
+        ${T.monthly && !T.firstFree ? `<div class="qday">Includes your first month of upkeep</div>` : ""}</div>`;
+  const monthlyCard = T.monthly && !monthlyOnly
+    ? `<div class="qmonthly"><span class="eyebrow">Then, to keep it running</span><div class="qamt2">${money(T.monthlyInc)}<small> /month</small></div>
+        <div class="qday">That's about ${perDay(T.monthlyInc)} a day</div>
+        ${incMonthly.length ? `<div class="qmitems">${incMonthly.map(it => esc(it.d)).join("<br>")}</div>` : ""}
+        ${T.firstFree ? `<span class="qchip free">Your first month is free</span>` : ""}</div>`
+    : "";
+  const checks = (monthlyOnly ? incMonthly : inc).map(it => `<li><i>✓</i><span>${esc(it.d)}</span></li>`).join("");
+
+  const page1 = `<section class="qpage q1">
+    <header class="qhero">
+      <div class="qtop">${brand}${meta}</div>
+      ${fest ? `<div class="qseason">✦ Season's greetings ✦</div>` : ""}
+      <h1>${fest ? "Unwrap a website" : "A website"} that makes customers choose <em>${business ? esc(business) : "you"}</em>.</h1>
+      ${contact || business ? `<p class="qfor">Prepared for <b>${esc(contact || business)}</b>${contact && business ? ` at ${esc(business)}` : ""}</p>` : ""}
+    </header>
+    <div class="qbody">
+      ${checks ? `<h2 class="qh">What you're getting</h2><ul class="qchecks">${checks}</ul>` : ""}
+      ${d.notes ? `<div class="qnote"><span class="eyebrow">A note for you</span>${esc(d.notes)}</div>` : ""}
+      <div class="qprice">${invest}${monthlyCard}</div>
+      ${extras.length ? `<div class="qextras"><h2 class="qh">Want to add more?</h2><div class="qegrid">${extras.map(it => `<div class="qextra"><b>${esc(it.d)}</b><span>${money(lineAmt(it) * (1 + T.rate))}${isMonthly(it) ? "<small>/mo</small>" : ""}</span></div>`).join("")}</div>
+        <p>Optional, and not in the price above. Just tell us if you'd like ${extras.length > 1 ? "any of them" : "it"}.</p></div>` : ""}
+      ${(st.promises || []).length ? `<div class="qpromise">${st.promises.map(p => `<span><i>✓</i>${esc(p)}</span>`).join("")}</div>` : ""}
+      <div class="qcta">
+        <div><h3>Ready when you are</h3><p>Reply <b>“Yes”</b> on WhatsApp and we'll get started.</p>
+          ${wa ? `<a class="qwa" href="${wa}"><i></i>WhatsApp ${esc(st.bizPhone)}</a>` : ""}</div>
+        ${d.validUntil ? `<div class="qhold">⏳ This price is held for you until ${niceDate(d.validUntil, true)}</div>` : ""}
+        <div class="qsteps"><div><b>Say yes</b>Reply on WhatsApp</div><div><b>Send your content</b>Logo, photos and a few words about you</div><div><b>Preview &amp; go live</b>Check it, tweak it, launch it</div></div>
+      </div>
+      <p class="qover">The small print and what the words mean are on page 2.</p>
+    </div>
+    ${foot}
+  </section>`;
+
+  const gloss = (st.quoteGlossary || []).map(line => { const i = line.indexOf(":"); return i > 0 ? [line.slice(0, i).trim(), line.slice(i + 1).trim()] : [line.trim(), ""]; });
+  const page2 = `<section class="qpage q2">
+    <header class="qhero small"><div class="qtop">${brand}${meta}</div><div class="qtitle">The small print, made simple</div></header>
+    <div class="qbody">
+      ${gloss.length ? `<h2 class="qh">What the words mean</h2><dl class="qgloss">${gloss.map(([w, m]) => `<div><dt>${esc(w)}</dt>${m ? `<dd>${esc(m)}</dd>` : ""}</div>`).join("")}</dl>` : ""}
+      ${(st.quoteTerms || []).length ? `<h2 class="qh">Terms</h2><ol class="qterms">${st.quoteTerms.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
+      <div class="qaccept"><p><b>Happy with everything?</b> Reply “Yes” on WhatsApp, or sign below.</p><div class="qsign"><div>Name &amp; signature</div><div>Date</div></div></div>
+      <p class="qthanks">${fest ? "Wishing you a merry Christmas and a prosperous New Year." : esc(st.footer || "Thank you for considering us.")}${team ? ` — <b>${esc(team)}</b>` : ""}</p>
+    </div>
+    ${foot}
+  </section>`;
+  const busy = inc.length + extras.length + (T.monthly && !monthlyOnly ? 2 : 0) + (d.notes ? Math.ceil(String(d.notes).length / 110) + 1 : 0);
+  return `<div class="qdoc${fest ? " fest" : ""}${busy > 8 ? " long" : ""}">${page1}${page2}</div>`;
+}
 function paperHTML(d) {
+  if (d.type === "quote") return quoteHTML(d);
   const st = S.settings, c = get("clients", d.clientId) || {}, lead = d.leadId && get("leads", d.leadId);
   const who = c.business ? c : lead || {};
   const toLines = c.business ? [c.contact, c.address, c.email, c.phone] : lead ? [lead.contact, lead.area, lead.email, lead.phone] : [];
@@ -491,7 +577,8 @@ function docDetail(id) {
 function printDoc(d) {
   $("#print").innerHTML = paperHTML(d);
   const old = document.title;
-  document.title = `${d.number} - ${clientName(d.clientId)}`;
+  const lead = d.leadId && get("leads", d.leadId), biz = clientName(d.clientId) === "No client" && lead ? lead.business : clientName(d.clientId);
+  document.title = d.type === "quote" ? `Website quote - ${biz} - ${S.settings.bizName || "Domain Studios"}` : `${d.number} - ${biz}`;
   setTimeout(() => { window.print(); setTimeout(() => { document.title = old; }, 500); }, 50);
 }
 // Make an uploaded logo small enough to keep in the shared data file.
@@ -510,7 +597,7 @@ function shrinkImage(file, max) {
 function docMessage(d) {
   const c = get("clients", d.clientId) || {}, isQ = d.type === "quote", { total } = docTotal(d);
   const name = (c.contact || "").split(" ")[0];
-  const rec0 = docTotal(d); let m = `Hi${name ? " " + name : ""}, here's ${isQ ? "our quote" : "your invoice"} ${d.number} for ${money(total)}${isQ && (rec0.monthly || rec0.optMonthly) ? " due now" : ""}.`;
+  const rec0 = docTotal(d); let m = `Hi${name ? " " + name : ""}, here's ${isQ ? "our quote" : `your invoice ${d.number}`} for ${money(total)}${isQ && (rec0.monthly || rec0.optMonthly) ? " due now" : ""}.`;
   if (!isQ) { const b = balance(d); if (b < total) m += ` Balance due: ${money(b)}.`; if (d.dueDate) m += ` Due ${niceDate(d.dueDate, true)}.`; if (S.settings.bank) m += `\n\nBanking details:\n${S.settings.bank}\nRef: ${d.number}`; }
   else {
     const disc = docTotal(d).disc, nm = String(d.discountName || "").trim();
@@ -686,6 +773,8 @@ function settingsSheet() {
         ${fieldHTML({ k: "footer", label: "Thank-you line", half: true }, st.footer)}
         ${fieldHTML({ k: "website", label: "Website", half: true, ph: "domainstudios.co.za" }, st.website)}
         ${fieldHTML({ k: "promises", label: "Promises on quotes (one per line)", type: "textarea" }, (st.promises || []).join("\n"))}
+        ${fieldHTML({ k: "quoteGlossary", label: "Quote page 2: what the words mean (one per line, “Word: meaning”)", type: "textarea" }, (st.quoteGlossary || []).join("\n"))}
+        ${fieldHTML({ k: "quoteTerms", label: "Quote page 2: terms (one per line)", type: "textarea" }, (st.quoteTerms || []).join("\n"))}
         ${fieldHTML({ k: "discountName", label: "Discount name on new quotes", half: true, ph: "e.g. Deck the Domains", hint: "You can still change it on each quote" }, st.discountName)}
         ${fieldHTML({ k: "festive", label: "Festive look on quotes", type: "select", half: true, options: [["auto", "December only"], ["on", "Always on"], ["off", "Off"]] }, st.festive || "auto")}
         ${fieldHTML({ k: "people", label: "Your two names (comma between)", half: true }, st.people.join(", "))}
@@ -820,6 +909,7 @@ const ACT = {
     saveSettings({ bizName: v("bizName").trim(), bizTagline: v("bizTagline").trim(), bizPhone: v("bizPhone").trim(), bizEmail: v("bizEmail").trim(), bizAddress: v("bizAddress").trim(), bank: v("bank").trim(),
       invPrefix: v("invPrefix"), quotePrefix: v("quotePrefix"), terms: num(v("terms")) || 7, quoteValid: num(v("quoteValid")) || 14, vat: num(v("vat")), footer: v("footer").trim(),
       website: v("website").trim().replace(/^https?:\/\//, "").replace(/\/$/, ""), promises: v("promises").split("\n").map(s => s.trim()).filter(Boolean),
+      quoteGlossary: v("quoteGlossary").split("\n").map(s => s.trim()).filter(Boolean), quoteTerms: v("quoteTerms").split("\n").map(s => s.trim()).filter(Boolean),
       discountName: v("discountName").trim(), festive: v("festive"),
       people: people.length === 2 ? people : S.settings.people, checklist: v("checklist").split("\n").map(s => s.trim()).filter(Boolean) });
     if (!S.settings.people.includes(oldMe)) { CFG.me = S.settings.people[0]; saveCfg(); }
