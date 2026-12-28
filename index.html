@@ -441,6 +441,17 @@ nav.tabs button{position:relative}
 .qsign div{border-top:1px solid var(--tx);padding-top:6px;font:500 10.5px/1 "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
 .qthanks{font-size:13.5px;color:var(--mu);margin:0 0 20px}
 .qthanks b{color:var(--tx)}
+.qrefv{font:600 24px/1.2 "Geist Mono",monospace;margin-top:10px;letter-spacing:-.01em;word-break:break-word}
+.qbank{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 24px;margin:0}
+.qbank div{padding:12px 0;border-bottom:1px solid var(--ln)}
+.qbank dt{font:600 10.5px/1 "Geist Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.qbank dd{margin:7px 0 0;font-size:16px;font-weight:600}
+.qbank div.big{grid-column:1/-1;order:-1;padding-top:4px}
+.qbank div.big dd{font:600 30px/1.1 "Geist Mono",monospace;color:var(--k);letter-spacing:.04em}
+.qsafe{margin-top:18px;padding:12px 15px;border:1px solid var(--ln);border-left:3px solid var(--gold);border-radius:12px;font-size:13px;color:var(--tx)}
+.qdoc.acct .qthanks{margin:16px 0 14px}
+.qdoc.acct .qcta{gap:10px}
+@media print{#print .qdoc.acct .qhero h1{margin-top:18px}#print .qdoc.acct .qbody{padding-top:18px}}
 @media (max-width:520px){
   .qhero,.qhero.small{padding-left:18px;padding-right:18px}.qbody{padding:20px 18px 8px}.qfoot{padding:12px 18px}
   .qsteps{grid-template-columns:1fr}.qmeta{font-size:9px}
@@ -613,6 +624,8 @@ const DEFAULT_SETTINGS = {
   bizTagline: "Websites that make customers choose you",
   bizEmail: "", bizPhone: "", bizAddress: "",
   bank: "",
+  // Structured account details for the "Account details" page sent when a quote is accepted.
+  bankHolder: "", bankName: "", bankType: "", bankAcc: "", bankBranch: "",
   invPrefix: "INV-", quotePrefix: "Q-",
   terms: 7, quoteValid: 14, vat: 0,
   footer: "Thank you for your business!",
@@ -1781,12 +1794,6 @@ function editDoc(rec) {
    No quote number (that's just for us). Included work is shown as one bundle with one price,
    upkeep is shown per month and per day, extras are clearly optional, and it ends with one
    easy next step. Terms and a glossary live on page 2 so page 1 stays clean. */
-function waLink(phone) {
-  let n = String(phone || "").replace(/\D/g, "");
-  if (!n) return "";
-  if (n.startsWith("0")) n = "27" + n.slice(1);
-  return "https://wa.me/" + n;
-}
 function quoteHTML(d) {
   const st = S.settings, c = get("clients", d.clientId) || {}, lead = d.leadId && get("leads", d.leadId);
   const who = c.business ? c : lead || {};
@@ -1796,7 +1803,7 @@ function quoteHTML(d) {
   const inc = items.filter(it => !it.opt && !isMonthly(it)), incMonthly = items.filter(it => !it.opt && isMonthly(it)), extras = items.filter(it => it.opt);
   const monthlyOnly = !inc.length && T.monthly > 0;
   const team = (st.people || []).filter(Boolean).join(" & "), bizName = st.bizName || "Domain Studios";
-  const wa = waLink(st.bizPhone), site = String(st.website || "").replace(/^https?:\/\//, "");
+  const wa = st.bizPhone ? waLink(st.bizPhone) : "", site = String(st.website || "").replace(/^https?:\/\//, "");
   const perDay = x => `R${Math.max(1, Math.round(x / 30))}`;
   const brand = st.logo
     ? `<div class="qbrand"><img class="mark" src="${esc(st.logo)}" alt=""><span class="qword">${esc(bizName)}</span></div>`
@@ -1862,6 +1869,55 @@ function quoteHTML(d) {
   const busy = inc.length + extras.length + (T.monthly && !monthlyOnly ? 2 : 0) + (d.notes ? Math.ceil(String(d.notes).length / 110) + 1 : 0);
   return `<div class="qdoc${fest ? " fest" : ""}${busy > 8 ? " long" : ""}">${page1}${page2}</div>`;
 }
+/* ---------- Account details: sent when a customer accepts a quote ----------
+   Only what someone needs to pay you: no ID number or home address. */
+const bankRows = () => { const st = S.settings; return [["Account holder", st.bankHolder], ["Bank", st.bankName], ["Account type", st.bankType], ["Account number", st.bankAcc], ["Branch code", st.bankBranch]].filter(r => String(r[1] || "").trim()); };
+const bankText = () => bankRows().length ? bankRows().map(([k, v]) => `${k}: ${v}`).join("\n") : String(S.settings.bank || "").trim();
+const payRef = d => { const c = get("clients", d.clientId), l = d.leadId && get("leads", d.leadId); return String((c && c.business) || (l && l.business) || "Your business name").trim(); };
+function accountHTML(d) {
+  const st = S.settings, T = docTotal(d), ref = payRef(d), team = (st.people || []).filter(Boolean).join(" & "), bizName = st.bizName || "Domain Studios";
+  const site = String(st.website || "").replace(/^https?:\/\//, ""), wa = st.bizPhone ? waLink(st.bizPhone) : "";
+  const rows = bankRows(), once = T.monthly && !T.firstFree ? T.total : T.total;
+  const brand = st.logo ? `<div class="qbrand"><img class="mark" src="${esc(st.logo)}" alt=""><span class="qword">${esc(bizName)}</span></div>` : `<div class="qbrand"><img src="${DS_LOGO}" alt="${esc(bizName)}"></div>`;
+  const proof = [st.bizPhone && `WhatsApp ${st.bizPhone}`, st.bizEmail].filter(Boolean).join(" or ");
+  return `<div class="qdoc acct"><section class="qpage">
+    <header class="qhero"><div class="qtop">${brand}<div class="qmeta"><b>Account details</b>${niceDate(today(), true)}</div></div>
+      <h1>Welcome aboard, <em>${esc(ref)}</em>.</h1>
+      <p class="qfor">Thank you for choosing us. Here's everything you need to get your website started.</p></header>
+    <div class="qbody">
+      <div class="qprice">
+        <div class="qinvest"><span class="eyebrow">Amount to pay</span><div class="qamt">${money(once)}</div>
+          <div class="qchips"><span class="qchip">Once-off</span>${T.monthly && !T.firstFree ? `<span class="qchip ghost">Incl. first month</span>` : ""}</div>
+          ${T.monthly ? `<div class="qday">Then ${money(T.monthlyInc)} a month for upkeep${T.firstFree ? ", starting after your free first month" : ""}.</div>` : ""}</div>
+        <div class="qmonthly qref"><span class="eyebrow">Use this reference</span><div class="qrefv">${esc(ref)}</div><div class="qday">So we can match your payment to your website.</div></div>
+      </div>
+      <h2 class="qh" style="margin-top:26px">Our bank details</h2>
+      ${rows.length ? `<dl class="qbank">${rows.map(([k, v]) => `<div${k === "Account number" ? ' class="big"' : ""}><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`
+        : st.bank ? `<div class="qnote">${esc(st.bank)}</div>` : `<div class="qnote">Add your bank details in Settings → On your quotes &amp; invoices.</div>`}
+      <div class="qcta">
+        <div><h3>What happens next</h3></div>
+        <div class="qsteps"><div><b>Make the payment</b>EFT, using the reference above</div><div><b>Send proof of payment</b>${esc(proof || "Reply to our message")}</div><div><b>Send your content</b>Logo, photos and a few words about you</div></div>
+        ${wa ? `<div><a class="qwa" href="${wa}"><i></i>WhatsApp ${esc(st.bizPhone)}</a></div>` : ""}
+      </div>
+      <div class="qsafe"><b>🔒 Stay safe:</b> our bank details will never change by message. If you ever get new bank details "from us", call ${esc(st.bizPhone || "us")} before paying.</div>
+      <p class="qthanks">We can't wait to build this with you.${team ? ` — <b>${esc(team)}</b>` : ""}</p>
+    </div>
+    <footer class="qfoot"><span>From <b>${esc(team || bizName)}</b>${team ? ` · ${esc(bizName)}` : ""}</span><span>${esc([site, st.bizEmail, st.bizPhone].filter(Boolean).join("  ·  "))}</span></footer>
+  </section></div>`;
+}
+function acctMessage(d) {
+  const c = get("clients", d.clientId) || {}, name = (c.contact || "").split(" ")[0], T = docTotal(d);
+  return `Hi${name ? " " + name : ""}, thank you for going ahead with us! 🎉\n\nAmount to pay: ${money(T.total)}${T.monthly ? `\n(Then ${money(T.monthlyInc)}/month upkeep${T.firstFree ? " after your free first month" : ""})` : ""}\n\n${bankText()}\nReference: ${payRef(d)}\n\nPlease send proof of payment here, along with your logo and photos, and we'll get started.\n\nThanks!\n${ME()} – ${S.settings.bizName}`;
+}
+function accountSheet(id) {
+  const d = get("docs", id); if (!d) return;
+  openSheet({
+    key: "acct:" + id, title: "Account details",
+    body: `<div class="actions"><button class="btn sm primary" data-act="acct-print" data-id="${id}">${icon("print")}PDF / Print</button><button class="btn sm" data-act="acct-wa" data-id="${id}">${icon("chat")}WhatsApp as text</button></div>
+      ${bankRows().length ? "" : `<p class="small" style="color:var(--bad)">Add your bank details in Settings first (On your quotes &amp; invoices).</p>`}
+      ${accountHTML(d)}`,
+  });
+}
 function paperHTML(d) {
   if (d.type === "quote") return quoteHTML(d);
   const st = S.settings, c = get("clients", d.clientId) || {}, lead = d.leadId && get("leads", d.leadId);
@@ -1922,7 +1978,7 @@ function paperHTML(d) {
           <div class="step"><b>We build, you review</b>You see a preview and we make your changes.</div>
           <div class="step"><b>Go live</b>Your site goes live, ready for customers.</div></div>
         <div class="sign"><div>Accepted by (name & signature)</div><div>Date</div></div>` : ""}
-      ${!isQ && st.bank && due > 0.005 ? `<div class="bank"><span class="eyebrow">Banking details</span>${esc(st.bank)}\n<b>Reference: ${esc(d.number)}</b></div>` : ""}
+      ${!isQ && bankText() && due > 0.005 ? `<div class="bank"><span class="eyebrow">Banking details</span>${esc(bankText())}\n<b>Reference: ${esc(d.number)}</b></div>` : ""}
       <div class="thanks">${fest ? `${st.footer ? esc(st.footer) + " " : ""}Wishing you a merry Christmas and a prosperous New Year. — <b>${esc(st.bizName)}</b>` : `${esc(st.footer)}${st.bizName ? ` — <b>${esc(st.bizName)}</b>` : ""}`}</div>
     </div>
     ${contact.length ? `<div class="foot">${contact.map((x, i) => i === 0 ? `<b>${esc(x)}</b>` : `<span>${esc(x)}</span>`).join("")}</div>` : ""}
@@ -1941,6 +1997,7 @@ function docDetail(id) {
     body: `<div style="display:flex;gap:6px;align-items:center;margin-bottom:10px">${statusPill(d)}<span class="small muted">${esc(clientName(d.clientId) === "No client" && d.leadId ? (get("leads", d.leadId) || {}).business || "" : clientName(d.clientId))}</span></div>
       <div class="actions">${btns.join("")}
         <button class="btn sm" data-act="doc-print" data-id="${id}">${icon("print")}PDF / Print</button>
+        ${isQ ? `<button class="btn sm" data-act="doc-acct" data-id="${id}">${icon("cash")}Account details</button>` : ""}
         <button class="btn sm" data-act="doc-wa" data-id="${id}">${icon("chat")}WhatsApp</button>
         <button class="btn sm" data-act="doc-mail" data-id="${id}">${icon("mail")}Email</button>
         <button class="btn sm" data-act="doc-dup" data-id="${id}">${icon("copy")}Copy</button></div>
@@ -1949,6 +2006,11 @@ function docDetail(id) {
       <p class="small muted" style="margin-top:10px">Tip: “PDF / Print” lets you save a PDF — pick “Save as PDF” as the printer, then share it on WhatsApp or email.</p>`,
     foot: `<button class="btn" data-act="edit-doc" data-id="${id}">${icon("edit")}Edit</button>`,
   });
+}
+function printHTML(html, title) {
+  $("#print").innerHTML = html;
+  const old = document.title; document.title = title;
+  setTimeout(() => { window.print(); setTimeout(() => { document.title = old; }, 500); }, 50);
 }
 function printDoc(d) {
   $("#print").innerHTML = paperHTML(d);
@@ -1974,7 +2036,7 @@ function docMessage(d) {
   const c = get("clients", d.clientId) || {}, isQ = d.type === "quote", { total } = docTotal(d);
   const name = (c.contact || "").split(" ")[0];
   const rec0 = docTotal(d); let m = `Hi${name ? " " + name : ""}, here's ${isQ ? "our quote" : `your invoice ${d.number}`} for ${money(total)}${isQ && (rec0.monthly || rec0.optMonthly) ? " due now" : ""}.`;
-  if (!isQ) { const b = balance(d); if (b < total) m += ` Balance due: ${money(b)}.`; if (d.dueDate) m += ` Due ${niceDate(d.dueDate, true)}.`; if (S.settings.bank) m += `\n\nBanking details:\n${S.settings.bank}\nRef: ${d.number}`; }
+  if (!isQ) { const b = balance(d); if (b < total) m += ` Balance due: ${money(b)}.`; if (d.dueDate) m += ` Due ${niceDate(d.dueDate, true)}.`; if (bankText()) m += `\n\nBanking details:\n${bankText()}\nRef: ${d.number}`; }
   else {
     const disc = docTotal(d).disc, nm = String(d.discountName || "").trim();
     if (disc) m += ` That includes ${nm ? `our ${nm} discount` : "a discount"} of ${money(disc)}.`;
@@ -2140,7 +2202,12 @@ function settingsSheet() {
         ${fieldHTML({ k: "bizPhone", label: "Phone", type: "tel", half: true }, st.bizPhone)}
         ${fieldHTML({ k: "bizEmail", label: "Email", type: "email", half: true }, st.bizEmail)}
         ${fieldHTML({ k: "bizAddress", label: "Address (optional)", type: "textarea" }, st.bizAddress)}
-        ${fieldHTML({ k: "bank", label: "Banking details", type: "textarea", ph: "Bank: …\nAccount name: …\nAccount number: …\nBranch code: …" }, st.bank)}
+        ${fieldHTML({ k: "bankHolder", label: "Account holder", half: true, ph: "J M Prinsloo t/a Domain Studios" }, st.bankHolder)}
+        ${fieldHTML({ k: "bankName", label: "Bank", half: true, ph: "Capitec Bank" }, st.bankName)}
+        ${fieldHTML({ k: "bankType", label: "Account type", half: true, ph: "Business (Entrepreneur)" }, st.bankType)}
+        ${fieldHTML({ k: "bankBranch", label: "Branch code", half: true, ph: "470010" }, st.bankBranch)}
+        ${fieldHTML({ k: "bankAcc", label: "Account number", ph: "Used on the Account details page and invoices" }, st.bankAcc)}
+        ${fieldHTML({ k: "bank", label: "Extra banking note on invoices (optional)", type: "textarea", ph: "Only needed if you want different wording on invoices" }, st.bank)}
         ${fieldHTML({ k: "invPrefix", label: "Invoice number starts with", half: true }, st.invPrefix)}
         ${fieldHTML({ k: "quotePrefix", label: "Quote number starts with", half: true }, st.quotePrefix)}
         ${fieldHTML({ k: "terms", label: "Days to pay an invoice", type: "money", half: true }, st.terms)}
@@ -2268,6 +2335,9 @@ const ACT = {
     upsert("docs", inv); closeSheet(); docDetail(inv.id); toast(`Invoice ${inv.number} created`);
   },
   "doc-print": id => printDoc(get("docs", id)),
+  "doc-acct": id => accountSheet(id),
+  "acct-print": id => { const d = get("docs", id); printHTML(accountHTML(d), `Account details - ${payRef(d)} - ${S.settings.bizName || "Domain Studios"}`); },
+  "acct-wa": id => { const d = get("docs", id), c = get("clients", d.clientId) || (d.leadId && get("leads", d.leadId)) || {}; window.open(c.phone ? waLink(c.phone, acctMessage(d)) : "https://wa.me/?text=" + encodeURIComponent(acctMessage(d)), "_blank"); },
   "doc-wa": id => { const d = get("docs", id), c = get("clients", d.clientId) || (d.leadId && get("leads", d.leadId)) || {}; window.open(c.phone ? waLink(c.phone, docMessage(d)) : "https://wa.me/?text=" + encodeURIComponent(docMessage(d)), "_blank"); if (d.status === "draft") upsert("docs", { ...d, status: "sent", sentOn: today() }); },
   "doc-mail": id => { const d = get("docs", id), c = get("clients", d.clientId) || {}; location.href = `mailto:${encodeURIComponent(c.email || "")}?subject=${encodeURIComponent(`${d.type === "quote" ? "Quote" : "Invoice"} ${d.number} from ${S.settings.bizName}`)}&body=${encodeURIComponent(docMessage(d) + "\n\n(PDF attached)")}`; },
   "doc-dup": id => { const d = JSON.parse(JSON.stringify(get("docs", id))); for (const k of ["id", "createdAt", "updatedAt", "by", "sentOn", "fromQuote"]) delete d[k]; closeSheet(); editDoc({ ...newDoc(d.type), clientId: d.clientId, jobId: d.jobId, items: d.items, discount: d.discount, discountName: d.discountName || "", vat: d.vat, notes: d.notes, ...(d.type === "quote" ? { firstFree: d.firstFree } : {}) }); },
@@ -2282,7 +2352,7 @@ const ACT = {
     const f = $("#setForm"), v = k => f.querySelector(`[name="${k}"]`).value;
     const people = v("people").split(",").map(s => s.trim()).filter(Boolean).slice(0, 2);
     const oldMe = ME();
-    saveSettings({ bizName: v("bizName").trim(), bizTagline: v("bizTagline").trim(), bizPhone: v("bizPhone").trim(), bizEmail: v("bizEmail").trim(), bizAddress: v("bizAddress").trim(), bank: v("bank").trim(),
+    saveSettings({ bizName: v("bizName").trim(), bizTagline: v("bizTagline").trim(), bizPhone: v("bizPhone").trim(), bizEmail: v("bizEmail").trim(), bizAddress: v("bizAddress").trim(), bankHolder: v("bankHolder").trim(), bankName: v("bankName").trim(), bankType: v("bankType").trim(), bankAcc: v("bankAcc").trim(), bankBranch: v("bankBranch").trim(), bank: v("bank").trim(),
       invPrefix: v("invPrefix"), quotePrefix: v("quotePrefix"), terms: num(v("terms")) || 7, quoteValid: num(v("quoteValid")) || 14, vat: num(v("vat")), footer: v("footer").trim(),
       website: v("website").trim().replace(/^https?:\/\//, "").replace(/\/$/, ""), promises: v("promises").split("\n").map(s => s.trim()).filter(Boolean),
       quoteGlossary: v("quoteGlossary").split("\n").map(s => s.trim()).filter(Boolean), quoteTerms: v("quoteTerms").split("\n").map(s => s.trim()).filter(Boolean),

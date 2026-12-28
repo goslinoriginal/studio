@@ -134,6 +134,8 @@ const DEFAULT_SETTINGS = {
   bizTagline: "Websites that make customers choose you",
   bizEmail: "", bizPhone: "", bizAddress: "",
   bank: "",
+  // Structured account details for the "Account details" page sent when a quote is accepted.
+  bankHolder: "", bankName: "", bankType: "", bankAcc: "", bankBranch: "",
   invPrefix: "INV-", quotePrefix: "Q-",
   terms: 7, quoteValid: 14, vat: 0,
   footer: "Thank you for your business!",

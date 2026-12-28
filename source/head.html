@@ -441,6 +441,17 @@ nav.tabs button{position:relative}
 .qsign div{border-top:1px solid var(--tx);padding-top:6px;font:500 10.5px/1 "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
 .qthanks{font-size:13.5px;color:var(--mu);margin:0 0 20px}
 .qthanks b{color:var(--tx)}
+.qrefv{font:600 24px/1.2 "Geist Mono",monospace;margin-top:10px;letter-spacing:-.01em;word-break:break-word}
+.qbank{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 24px;margin:0}
+.qbank div{padding:12px 0;border-bottom:1px solid var(--ln)}
+.qbank dt{font:600 10.5px/1 "Geist Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.qbank dd{margin:7px 0 0;font-size:16px;font-weight:600}
+.qbank div.big{grid-column:1/-1;order:-1;padding-top:4px}
+.qbank div.big dd{font:600 30px/1.1 "Geist Mono",monospace;color:var(--k);letter-spacing:.04em}
+.qsafe{margin-top:18px;padding:12px 15px;border:1px solid var(--ln);border-left:3px solid var(--gold);border-radius:12px;font-size:13px;color:var(--tx)}
+.qdoc.acct .qthanks{margin:16px 0 14px}
+.qdoc.acct .qcta{gap:10px}
+@media print{#print .qdoc.acct .qhero h1{margin-top:18px}#print .qdoc.acct .qbody{padding-top:18px}}
 @media (max-width:520px){
   .qhero,.qhero.small{padding-left:18px;padding-right:18px}.qbody{padding:20px 18px 8px}.qfoot{padding:12px 18px}
   .qsteps{grid-template-columns:1fr}.qmeta{font-size:9px}
