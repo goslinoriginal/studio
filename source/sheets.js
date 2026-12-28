@@ -345,7 +345,7 @@ function editDoc(rec) {
   const leadOpt = rec.leadId && get("leads", rec.leadId);
   const items = (rec.items && rec.items.length ? rec.items : [{ d: "", q: 1, p: "" }]).map(x => ({ ...x }));
   const itemRow = (it, i) => `<div class="it" data-i="${i}"><input class="d" placeholder="Description" value="${esc(it.d)}" data-k="d"><button type="button" class="x" data-rm="${i}" aria-label="Remove line">×</button>
-    <input class="q" inputmode="decimal" placeholder="Qty" value="${esc(it.q)}" data-k="q"><input class="p" inputmode="decimal" placeholder="Price" value="${esc(it.p)}" data-k="p">
+    <input class="p" inputmode="decimal" placeholder="Price" value="${esc(it.p)}" data-k="p">
     <select class="fq" data-k="f" aria-label="How often"><option value="once"${isMonthly(it) ? "" : " selected"}>Once-off</option><option value="monthly"${isMonthly(it) ? " selected" : ""}>Monthly</option></select>
     <label class="opt"><input type="checkbox" data-k="opt"${it.opt ? " checked" : ""}>Optional</label></div>`;
   openSheet({
@@ -369,7 +369,7 @@ function editDoc(rec) {
     foot: `${rec.id ? `<button class="btn danger" data-del style="flex:0 0 auto">${icon("trash")}</button>` : ""}<button class="btn" data-close>Cancel</button><button class="btn primary" data-save>Save</button>`,
     onMount: ov => {
       const box = ov.querySelector("#items");
-      const read = () => $$(".it", box).map(r => ({ d: r.querySelector('[data-k="d"]').value, q: r.querySelector('[data-k="q"]').value, p: r.querySelector('[data-k="p"]').value, f: r.querySelector('[data-k="f"]').value, opt: r.querySelector('[data-k="opt"]').checked }));
+      const read = () => $$(".it", box).map(r => ({ d: r.querySelector('[data-k="d"]').value, q: 1, p: r.querySelector('[data-k="p"]').value, f: r.querySelector('[data-k="f"]').value, opt: r.querySelector('[data-k="opt"]').checked }));
       const ffree = () => { const el = ov.querySelector('[name="firstFree"]'); return el ? el.checked : false; };
       const val = k => ov.querySelector(`[name="${k}"]`).value;
       const recalc = () => {
@@ -386,7 +386,7 @@ function editDoc(rec) {
       recalc();
       ov.querySelector("[data-save]").onclick = () => {
         const out = { ...rec, number: val("number").trim() || nextDocNumber(rec.type), clientId: val("clientId"), date: val("date"), discount: val("discount") === "" ? "" : num(val("discount")), discountName: val("discountName").trim(), vat: num(val("vat")), notes: val("notes").trim(),
-          items: read().filter(x => x.d.trim() || num(x.p)).map(x => ({ d: x.d.trim(), q: num(x.q) || 1, p: num(x.p), ...(x.f === "monthly" ? { f: "monthly" } : {}), ...(x.opt ? { opt: true } : {}) })) };
+          items: read().filter(x => x.d.trim() || num(x.p)).map(x => ({ d: x.d.trim(), q: 1, p: num(x.p), ...(x.f === "monthly" ? { f: "monthly" } : {}), ...(x.opt ? { opt: true } : {}) })) };
         if (isQ) { out.validUntil = val("validUntil"); out.firstFree = ffree(); } else out.dueDate = val("dueDate");
         if (!out.clientId && !out.leadId) { toast("Pick a client"); return; }
         if (!out.items.length) { toast("Add at least one line"); return; }
@@ -436,8 +436,8 @@ function paperHTML(d) {
         <div class="party for"><span class="eyebrow">${isQ ? "Prepared for" : "Billed to"}</span><strong>${esc(who.business || "—")}</strong>${esc(toLines.filter(Boolean).join("\n"))}</div>
         <div class="party"><span class="eyebrow">From</span><strong>${esc(st.bizName)}</strong>${esc([st.bizPhone, st.bizEmail, st.bizAddress].filter(Boolean).join("\n"))}</div>
       </div>
-      <table><thead><tr><th class="i">#</th><th>${isQ ? "What you get" : "Description"}</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead>
-        <tbody>${(d.items || []).map((it, i) => { const mo = isMonthly(it) ? "<small>/mo</small>" : ""; return `<tr${it.opt ? ' class="optrow"' : ""}><td class="i">${String(i + 1).padStart(2, "0")}</td><td class="d">${esc(it.d)}${mo || it.opt ? `<span class="ltags">${mo ? `<span class="ltag">Monthly</span>` : ""}${it.opt ? `<span class="ltag opt">Optional</span>` : ""}</span>` : ""}</td><td class="r">${esc(it.q)}</td><td class="r">${money(it.p)}${mo}</td><td class="r">${money(lineAmt(it))}${mo}</td></tr>`; }).join("")}</tbody></table>
+      <table><thead><tr><th class="i">#</th><th>${isQ ? "What you get" : "Description"}</th><th class="r">Price</th></tr></thead>
+        <tbody>${(d.items || []).map((it, i) => { const mo = isMonthly(it) ? "<small>/mo</small>" : ""; return `<tr${it.opt ? ' class="optrow"' : ""}><td class="i">${String(i + 1).padStart(2, "0")}</td><td class="d">${esc(it.d)}${mo || it.opt ? `<span class="ltags">${mo ? `<span class="ltag">Monthly</span>` : ""}${it.opt ? `<span class="ltag opt">Optional</span>` : ""}</span>` : ""}</td><td class="r">${money(lineAmt(it))}${mo}</td></tr>`; }).join("")}</tbody></table>
       <div class="sum">
         ${fest && disc ? `<div class="gifttag"><i class="hole"></i><span class="eyebrow">Festive offer</span><b>${esc(dName || "Festive discount")}</b><span class="save">You save ${money(disc)}</span></div>` : ""}
         ${disc || vat || recurring || (!isQ && paid) ? `<div class="lines">
